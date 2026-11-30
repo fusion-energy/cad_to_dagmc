@@ -15,8 +15,8 @@ from cad_to_dagmc.core import imprint_assembly
 HAS_ASSEMBLY_IMPRINT = hasattr(cq.Assembly, "imprint")
 
 
-# TODO drop the "functional" param once CadQuery/cadquery#2128 is merged and
-# released, and pyproject.toml requires that CadQuery release.
+# TODO drop the "functional" param once a CadQuery release includes
+# CadQuery/cadquery#2128, and pyproject.toml requires that release.
 @pytest.fixture(params=["assembly", "functional"])
 def imprint_implementation(request, monkeypatch):
     """Imprints with Assembly.imprint, or as on a CadQuery without it."""

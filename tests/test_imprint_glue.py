@@ -32,8 +32,8 @@ pytestmark = pytest.mark.filterwarnings("error::UserWarning")
 
 
 # TODO remove _expected_response, without_assembly_imprint and the tests that
-# use them once CadQuery/cadquery#2128 is merged and released, and
-# pyproject.toml requires that CadQuery release.
+# use them once a CadQuery release includes CadQuery/cadquery#2128, and
+# pyproject.toml requires that release.
 def _expected_response(imprint):
     if not HAS_GLUE and imprint is not False and imprint != "partial":
         return pytest.raises(RuntimeError, match="legacy imprint always uses partial glue")

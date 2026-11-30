@@ -145,9 +145,9 @@ examples below skip themselves until the installed CadQuery has it. -->
 
 ### Imprinting an Assembly in Memory
 
-CadQuery's `Assembly.imprint`, from
-[cadquery#2128](https://github.com/CadQuery/cadquery/pull/2128) and not yet in
-a CadQuery release, imprints an assembly in place. Every part keeps its name
+CadQuery's `Assembly.imprint`, added in
+[cadquery#2128](https://github.com/CadQuery/cadquery/pull/2128), imprints an
+assembly in place. It is in CadQuery's master branch but not yet in a release. Every part keeps its name
 and its place in the assembly, so you can pass the imprinted assembly straight
 to cad_to_dagmc, take the material tags from the part names, and skip the BREP
 file.

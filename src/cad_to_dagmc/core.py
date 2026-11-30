@@ -286,8 +286,8 @@ def imprint_assembly(assembly, threads: int | None = None, glue: str | None = "p
         return assembly.toCompound()
 
     # TODO remove this fallback, and _imprint_assembly_without_assembly_imprint,
-    # once CadQuery/cadquery#2128 is merged and released, and pyproject.toml
-    # requires that CadQuery release.
+    # once a CadQuery release includes CadQuery/cadquery#2128 (merged into
+    # master, not yet released), and pyproject.toml requires that release.
     if not hasattr(cq.Assembly, "imprint"):
         return _imprint_assembly_without_assembly_imprint(assembly, threads, glue)
 
@@ -316,8 +316,8 @@ def _raise_if_overlapping(overlapping: list[str]) -> None:
         )
 
 
-# TODO remove once CadQuery/cadquery#2128 is merged and released, and
-# pyproject.toml requires that CadQuery release (see imprint_assembly).
+# TODO remove once a CadQuery release includes CadQuery/cadquery#2128, and
+# pyproject.toml requires that release (see imprint_assembly).
 def _imprint_assembly_without_assembly_imprint(assembly, threads, glue):
     """Imprints with the functional imprint, for CadQuery without Assembly.imprint.
 

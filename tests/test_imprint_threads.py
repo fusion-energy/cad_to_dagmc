@@ -20,8 +20,8 @@ from cad_to_dagmc.core import (
 
 GLUES = ("partial", "full", None)
 # TODO remove HAS_ASSEMBLY_IMPRINT and HAS_GLUE, and the branches and tests that
-# use them, once CadQuery/cadquery#2128 is merged and released, and
-# pyproject.toml requires that CadQuery release. CadQuery 2.8.0 has neither.
+# use them, once a CadQuery release includes CadQuery/cadquery#2128, and
+# pyproject.toml requires that release. CadQuery 2.8.0 has neither.
 HAS_ASSEMBLY_IMPRINT = hasattr(cq.Assembly, "imprint")
 HAS_GLUE = "glue" in inspect.signature(cq.occ_impl.assembly.imprint).parameters
 IMPRINT_MODES = (*GLUES, False)
