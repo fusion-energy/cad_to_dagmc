@@ -141,7 +141,9 @@ imprint, so run `model.check_overlaps()` on the imprinted geometry first; see
 
 <!-- TODO once a CadQuery release includes Assembly.imprint
 (CadQuery/cadquery#2128), name that release here instead of the PR. The
-examples below skip themselves until the installed CadQuery has it. -->
+examples below skip themselves until the installed CadQuery has it. Once a
+release also includes Assembly.imprinted (CadQuery/cadquery#2142), name it too
+and drop imprint=False from the examples. -->
 
 ### Imprinting an Assembly in Memory
 
@@ -173,6 +175,16 @@ model.add_cadquery_object(assembly, material_tags="assembly_names")
 # The assembly is already imprinted, so do not imprint it again
 model.export_dagmc_h5m_file(filename="imprinted_in_memory.h5m", imprint=False)
 ```
+
+With a CadQuery that records the imprint in `Assembly.imprinted`, from
+[cadquery#2142](https://github.com/CadQuery/cadquery/pull/2142) (not yet
+merged), you can leave out `imprint=False`. cad_to_dagmc sees that the
+assembly is already imprinted and skips its own imprint, so the parts keep the
+glue they were imprinted with. That only happens when the assembly is the one
+object added: objects from separate `add_cadquery_object()` calls have not been
+imprinted against each other, so they are imprinted as usual. CadQuery clears
+`imprinted` when the assembly changes, for example when a part is added, so an
+assembly changed after its imprint is imprinted again.
 
 An assembly with a single part has nothing to imprint, and `Assembly.imprint`
 fails on it, so only imprint assemblies of two or more parts.
@@ -243,7 +255,10 @@ original after adding it changes the original only, and the combined assembly
 is left unimprinted. Nothing reports this. Either imprint each subassembly
 before adding it, as above, or imprint the copy held by the combined assembly,
 `combined.objects["first"].imprint(glue="full")`. Skipping the last imprint
-leaves the subassemblies unconnected, also without an error.
+leaves the subassemblies unconnected, also without an error. With a CadQuery
+that has `Assembly.imprinted`, leaving out `imprint=False` guards against both:
+adding a subassembly marks the combined assembly as not imprinted, so the
+export imprints it.
 :::
 
 The parts keep their names and their order through every imprint, so

@@ -1608,6 +1608,9 @@ class CadToDagmc:
         # The solids given to add_cadquery_object, before scaling, so that a
         # solid added again by a later call is caught as an overlap
         self._added_solids: set[cq.Shape] = set()
+        # One entry per add_cadquery_object call: whether the object was an
+        # assembly already imprinted with Assembly.imprint
+        self._added_imprinted: list[bool] = []
         # The cad-to-dagmc-mesher refinement report from the last export, or
         # None when no refinement ran.
         self.refinement = None
@@ -1753,8 +1756,35 @@ class CadToDagmc:
             self.material_tags = self.material_tags + material_tags
         self.parts = self.parts + scaled_iterable_solids
         self._added_solids |= added_solids
+        # TODO drop the getattr default once a CadQuery release includes
+        # CadQuery/cadquery#2142, which adds Assembly.imprinted, and
+        # pyproject.toml requires that release.
+        self._added_imprinted.append(
+            isinstance(cadquery_object, cq.assembly.Assembly)
+            and getattr(cadquery_object, "imprinted", False) is True
+        )
 
         return len(scaled_iterable_solids)
+
+    def _imprint_unless_imprinted(
+        self, imprint: Literal["partial", "full", False] | None
+    ) -> Literal["partial", "full", False] | None:
+        """Returns False, to skip imprinting, if the model is already imprinted.
+
+        That is when the model is a single assembly that Assembly.imprint had
+        imprinted when it was added. CadQuery records this in
+        Assembly.imprinted and clears it when the assembly is changed, so
+        imprinting again would only repeat the work. Objects from separate
+        add_cadquery_object calls have not been imprinted against each other,
+        so they are imprinted as usual.
+        """
+        if imprint is not False and self._added_imprinted == [True]:
+            print(
+                "Skipping imprinting, the assembly was already imprinted with "
+                "Assembly.imprint"
+            )
+            return False
+        return imprint
 
     def check_overlaps(
         self,
@@ -1890,7 +1920,10 @@ class CadToDagmc:
                 CadQuery 2.8.0 supports only partial glue; other modes raise
                 RuntimeError before imprinting multiple solids. A single solid
                 skips imprinting, but arguments are always validated. True,
-                integers, and dictionaries are not accepted.
+                integers, and dictionaries are not accepted. A model that is
+                one assembly already imprinted with Assembly.imprint
+                (Assembly.imprinted is True when it was added) skips
+                imprinting too, keeping the glue it was imprinted with.
             imprint_threads: keyword-only thread limit for imprinting: "all"
                 (default, all OCC logical processors) or a positive int.
                 Fewer threads reduce peak RAM at the cost of speed. The previous
@@ -1944,6 +1977,7 @@ class CadToDagmc:
             raise ValueError("Unstructured mesh filename must have a .vtk extension")
 
         resolved_imprint_threads = resolve_imprint(imprint, imprint_threads)
+        imprint = self._imprint_unless_imprinted(imprint)
         resolve_mesh_threads(mesh_threads)
 
         if meshing_backend is None:
@@ -2177,7 +2211,10 @@ class CadToDagmc:
                 CadQuery 2.8.0 supports only partial glue; other modes raise
                 RuntimeError before imprinting multiple solids. A single solid
                 skips imprinting, but arguments are always validated. True,
-                integers, and dictionaries are not accepted.
+                integers, and dictionaries are not accepted. A model that is
+                one assembly already imprinted with Assembly.imprint
+                (Assembly.imprinted is True when it was added) skips
+                imprinting too, keeping the glue it was imprinted with.
             imprint_threads: keyword-only thread limit for imprinting: "all"
                 (default, all OCC logical processors) or a positive int.
                 Fewer threads reduce peak RAM at the cost of speed. The previous
@@ -2191,6 +2228,7 @@ class CadToDagmc:
         """
 
         resolved_imprint_threads = resolve_imprint(imprint, imprint_threads)
+        imprint = self._imprint_unless_imprinted(imprint)
 
         assembly = cq.Assembly()
         for part in self.parts:
@@ -2293,7 +2331,10 @@ class CadToDagmc:
                 CadQuery 2.8.0 supports only partial glue; other modes raise
                 RuntimeError before imprinting multiple solids. A single solid
                 skips imprinting, but arguments are always validated. True,
-                integers, and dictionaries are not accepted.
+                integers, and dictionaries are not accepted. A model that is
+                one assembly already imprinted with Assembly.imprint
+                (Assembly.imprinted is True when it was added) skips
+                imprinting too, keeping the glue it was imprinted with.
             imprint_threads: keyword-only thread limit for imprinting: "all"
                 (default, all OCC logical processors) or a positive int.
                 Fewer threads reduce peak RAM at the cost of speed. The previous
@@ -2368,6 +2409,7 @@ class CadToDagmc:
         """
 
         resolved_imprint_threads = resolve_imprint(imprint, imprint_threads)
+        imprint = self._imprint_unless_imprinted(imprint)
         resolve_mesh_threads(mesh_threads)
 
         # Define all acceptable kwargs
