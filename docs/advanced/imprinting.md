@@ -88,12 +88,28 @@ detects it from CadQuery's imprint function, not from the version number.
 Turning the glue off does not make overlapping solids valid DAGMC geometry.
 Fix overlaps in the CAD; see [Checking for Overlaps](overlaps.md).
 
+## Why Imprint It Yourself
+
+The export's imprint is one call, with one set of settings for the whole
+model, and it runs again on every export. That suits most models. Imprinting
+the geometry yourself, then giving cad_to_dagmc the imprinted geometry, lets
+you choose each setting:
+
+| | The export's imprint | Your own imprint |
+|---|---|---|
+| Glue | One mode for the whole model, `imprint=` | A mode for each subassembly; see [Different Glue for Different Subassemblies](#different-glue-for-different-subassemblies) |
+| Tolerance | None: faces must coincide to be joined | `tol`, a fuzzy tolerance, also joins faces that nearly coincide; see [Settings for Your Own Imprint](#settings-for-your-own-imprint) |
+| Threads | `imprint_threads`, for the whole imprint | A thread count for each imprint, for example fewer for the last imprint of the whole model, which needs the most RAM |
+| When it runs | On every export | Once; see [Imprint Once, Mesh Many Times](#imprint-once-mesh-many-times) |
+| Checking | The export checks the imprint for overlaps, then meshes | You can look at, check and save the imprinted geometry before meshing it |
+| Tool | CadQuery | CadQuery, or any tool that writes BREP files |
+
 ## Meshing Geometry You Imprinted Yourself
 
-If you need more control over the imprint than cad_to_dagmc gives you, for
-example a fuzzy tolerance or a tool other than
-CadQuery, you can imprint the geometry yourself, save it as a BREP file, and
-mesh it with `imprint=False`.
+Geometry imprinted with any tool can be saved as a BREP file and meshed with
+`imprint=False`. With CadQuery's `Assembly.imprint` you can also skip the file
+and pass the imprinted assembly straight to cad_to_dagmc; see
+[Imprinting an Assembly in Memory](#imprinting-an-assembly-in-memory).
 
 ```python
 import cadquery as cq
@@ -200,6 +216,85 @@ If two parts overlap, `Assembly.imprint` puts the region they share in both of
 them. `add_cadquery_object()` finds that and raises a `ValueError` naming the
 parts, even though exporting with `imprint=False` skips the overlap checks of
 the export's own imprint; see [What exporting checks](overlaps.md#what-exporting-checks).
+
+### Settings for Your Own Imprint
+
+`Assembly.imprint(glue="partial", tol=0.0)` takes two settings, and a third,
+the number of threads, comes from CadQuery's thread pool:
+
+- `glue`: the same modes as the export's `imprint` argument, `"partial"`
+  (the default), `"full"` or `None`. See
+  [Choosing the Imprint Glue](#choosing-the-imprint-glue) for which to use.
+- `tol`: a fuzzy tolerance, in the units of the geometry (before any
+  `scale_factor`). Faces closer together than `tol` are joined as if they
+  touched, which closes small gaps the CAD left between parts. The parts move
+  to close the gap, so their volumes change slightly. Keep `tol` small, well
+  below the thinnest part of the model. The default, `0`, joins only faces
+  that coincide, which the export's imprint does too.
+- threads: `Assembly.imprint` runs on OpenCASCADE's thread pool, which
+  `setThreads` sizes. It stays at that size for the CadQuery operations that
+  follow; see [Limiting CadQuery Threads](parallel_processing.md#limiting-cadquery-threads).
+  Fewer threads lower the imprint's peak RAM at the cost of speed.
+
+Here the CAD left a gap of 0.001 between the two boxes. Without `tol` the
+imprint leaves them unconnected, and the DAGMC model has a gap between them.
+With `tol=0.01` they share one face:
+
+<!--pytest.mark.skipif(not hasattr(__import__("cadquery").Assembly, "imprint"), reason="needs a CadQuery with Assembly.imprint")-->
+```python
+import cadquery as cq
+from cadquery.occ_impl.shapes import setThreads
+from cad_to_dagmc import CadToDagmc
+
+big = cq.Workplane("XY").box(10, 10, 10)
+# 0.001 above the big box's top face
+small = cq.Workplane("XY").transformed(offset=(0, 0, 7.001)).box(4, 4, 4)
+
+assembly = cq.Assembly()
+assembly.add(big, name="steel")
+assembly.add(small, name="tungsten")
+
+setThreads(2)  # the imprint, and later CadQuery operations, use 2 threads
+assembly.imprint(glue="partial", tol=0.01)
+
+model = CadToDagmc()
+model.add_cadquery_object(assembly, material_tags="assembly_names")
+model.export_dagmc_h5m_file(filename="fuzzy.h5m", imprint=False)
+```
+
+`Assembly.imprinted` says that `imprint` ran, not that every contact was
+joined: with `tol=0` it is `True` here as well, and the gap stays. Check the
+result, for example by counting the faces of `assembly.toCompound()` (a face
+two solids share is counted once) or with
+[`check_overlaps()`](overlaps.md#checking-every-pair).
+
+### Imprint Once, Mesh Many Times
+
+The export imprints on every call, so meshing one model several times, for
+example at several mesh resolutions or with both backends, imprints it several
+times. Imprinted yourself, it is imprinted once, and each model you build from
+it meshes without imprinting:
+
+<!--pytest.mark.skipif(not hasattr(__import__("cadquery").Assembly, "imprint"), reason="needs a CadQuery with Assembly.imprint")-->
+```python
+import cadquery as cq
+from cad_to_dagmc import CadToDagmc
+
+assembly = cq.Assembly()
+assembly.add(cq.Workplane("XY").box(10, 10, 10), name="steel")
+assembly.add(
+    cq.Workplane("XY").transformed(offset=(0, 0, 7)).box(4, 4, 4),
+    name="tungsten",
+)
+assembly.imprint(glue="partial")
+
+for name, tolerance in [("coarse", 1.0), ("fine", 0.1)]:
+    model = CadToDagmc()
+    model.add_cadquery_object(assembly, material_tags="assembly_names")
+    model.export_dagmc_h5m_file(
+        filename=f"{name}.h5m", imprint=False, tolerance=tolerance
+    )
+```
 
 ### Different Glue for Different Subassemblies
 

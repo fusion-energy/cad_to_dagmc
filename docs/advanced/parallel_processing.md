@@ -104,7 +104,10 @@ from cadquery.occ_impl.shapes import setThreads
 setThreads(4)
 ```
 
-This does not limit the imprint inside an export, which `imprint_threads`
+This is also how to limit an imprint you run yourself with
+`Assembly.imprint`, which has no thread argument; see
+[Settings for Your Own Imprint](imprinting.md#settings-for-your-own-imprint).
+It does not limit the imprint inside an export, which `imprint_threads`
 controls. `OMP_NUM_THREADS` does not change this pool.
 
 ## See Also
