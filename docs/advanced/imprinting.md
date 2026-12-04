@@ -51,10 +51,17 @@ skips imprinting:
 model.export_dagmc_h5m_file(filename="dagmc.h5m", imprint=False)
 ```
 
-Turn it off only when no two solids touch, or when you have imprinted the
-geometry yourself (below). A single solid is never imprinted, so it does not
-need `imprint=False`. Turning imprinting off also turns off the
-[overlap checks](overlaps.md#what-exporting-checks) that come with it.
+Turn it off only when no two solids touch, when the solids that touch already
+share the faces they touch on (because you built them that way), or when you
+have imprinted the geometry yourself (below). A single solid is never
+imprinted, so it does not need `imprint=False`. Turning imprinting off also
+turns off the [overlap checks](overlaps.md#what-exporting-checks) that come
+with it.
+
+cad_to_dagmc does not check that geometry exported with `imprint=False` is
+imprinted, so `imprint=False` works for an assembly that `Assembly.imprint`
+has not imprinted. If two solids touch without sharing a face, the DAGMC
+model gets a gap between them that nothing reports.
 
 Imprinting runs in parallel, and its peak RAM grows with the number of threads.
 If it runs out of memory, try `imprint_threads=1` before `imprint=False`, which
@@ -250,15 +257,15 @@ model.export_dagmc_h5m_file(filename="mixed_glue.h5m", imprint=False)
 ```
 
 :::{warning}
-`Assembly.add` stores a copy of a subassembly. Calling `imprint` on the
-original after adding it changes the original only, and the combined assembly
-is left unimprinted. Nothing reports this. Either imprint each subassembly
-before adding it, as above, or imprint the copy held by the combined assembly,
-`combined.objects["first"].imprint(glue="full")`. Skipping the last imprint
-leaves the subassemblies unconnected, also without an error. With a CadQuery
-that has `Assembly.imprinted`, leaving out `imprint=False` guards against both:
-adding a subassembly marks the combined assembly as not imprinted, so the
-export imprints it.
+`Assembly.add` stores a copy of a subassembly. Calling `imprint` (or `add`)
+on the original after adding it changes the original only, and the combined
+assembly is left unimprinted. Nothing reports this. Either imprint each
+subassembly before adding it, as above, or go through the combined assembly,
+which holds the copy: `combined.first.imprint(glue="full")`. Skipping the last
+imprint leaves the subassemblies unconnected, also without an error. With a
+CadQuery that has `Assembly.imprinted`, leaving out `imprint=False` guards
+against both: adding a subassembly, or adding a part anywhere in it, marks the
+combined assembly as not imprinted, so the export imprints it.
 :::
 
 The parts keep their names and their order through every imprint, so
