@@ -282,8 +282,9 @@ def imprint_assembly(assembly, threads: int | None = None, glue: str | None = "p
     # Imprinting needs at least two solids to do anything. Skipping it for a
     # single solid is not just an optimization: the BOPAlgo_Builder based
     # imprint returns a Null shape when given fewer than two arguments.
-    if len(assembly.toCompound().Solids()) < 2:
-        return assembly.toCompound()
+    compound = assembly.toCompound()
+    if len(compound.Solids()) < 2:
+        return compound
 
     # TODO remove this fallback, and _imprint_assembly_without_assembly_imprint,
     # once a CadQuery release includes CadQuery/cadquery#2128 (merged into
@@ -304,16 +305,46 @@ def imprint_assembly(assembly, threads: int | None = None, glue: str | None = "p
 
 def _raise_if_overlapping(overlapping: list[str]) -> None:
     """Raises a ValueError naming the overlapping parts, if there are any."""
-    if overlapping:
-        raise ValueError(
-            f"Overlapping solids in the CAD. The parts {overlapping} overlap "
-            "another part. Overlapping geometry is invalid for DAGMC: a region "
-            "inside two volumes has no single material, so transport through "
-            "it is not well defined. Resolve the overlaps before meshing, for "
-            "example by boolean-subtracting the inner solid from the outer one "
-            "(outer = outer.cut(inner)) so the two share a surface instead of a "
-            "volume."
-        )
+    if not overlapping:
+        return
+    described = [_describe_part(name) for name in overlapping]
+    if len(described) == 1:
+        which = f"Part {described[0]} overlaps"
+    else:
+        which = f"Parts {', '.join(described[:-1])} and {described[-1]} overlap"
+    raise ValueError(
+        f"Overlapping solids in the CAD. {which} another part. Overlapping "
+        "geometry is invalid for DAGMC: a region inside two volumes has no "
+        "single material, so transport through it is not well defined. Resolve "
+        "the overlaps before meshing, for example by boolean-subtracting the "
+        "inner solid from the outer one (outer = outer.cut(inner)) so the two "
+        "share a surface instead of a volume. model.check_overlaps() reports "
+        "where each overlap is and how big it is."
+    )
+
+
+def _describe_part(name: str) -> str:
+    """A part's name for messages: "'steel' (solid 0)" for a _solid_names name.
+
+    The assembly path in front of it, which CadQuery 2.8.0 adds when iterating
+    an assembly, is dropped.
+    """
+    name = name.rsplit("/", 1)[-1]
+    tag, _, index = name.rpartition("#")
+    if tag and index.isdigit():
+        return f"{tag!r} (solid {index})"
+    return repr(name)
+
+
+def _assembly_of_parts(parts, material_tags):
+    """An assembly of the model's parts, named after their material tags.
+
+    Named with _solid_names, so an error raised while imprinting it, such as
+    an overlap, names the parts by material tag rather than by the random
+    names CadQuery gives unnamed parts.
+    """
+    names = _solid_names(material_tags) if len(material_tags) == len(parts) else None
+    return _build_assembly(parts, names=names)
 
 
 # TODO remove once a CadQuery release includes CadQuery/cadquery#2128, and
@@ -2024,9 +2055,7 @@ class CadToDagmc:
                 "mesh_threads (use threads)"
             )
 
-        assembly = cq.Assembly()
-        for part in self.parts:
-            assembly.add(part)
+        assembly = _assembly_of_parts(self.parts, self.material_tags)
 
         if imprint is not False:
             print("Imprinting assembly for unstructured mesh generation")
@@ -2230,9 +2259,7 @@ class CadToDagmc:
         resolved_imprint_threads = resolve_imprint(imprint, imprint_threads)
         imprint = self._imprint_unless_imprinted(imprint)
 
-        assembly = cq.Assembly()
-        for part in self.parts:
-            assembly.add(part)
+        assembly = _assembly_of_parts(self.parts, self.material_tags)
 
         if imprint is not False:
             print("Imprinting assembly for mesh generation")
@@ -2598,9 +2625,7 @@ class CadToDagmc:
         try:
             # Use gmsh
             if meshing_backend == "gmsh":
-                assembly = cq.Assembly()
-                for part in self.parts:
-                    assembly.add(part)
+                assembly = _assembly_of_parts(self.parts, self.material_tags)
 
                 # Imprinting keeps the solids in the order of self.parts, so
                 # the material tags need no reordering either way.

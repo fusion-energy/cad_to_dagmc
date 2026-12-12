@@ -97,3 +97,16 @@ def test_gmsh_h5m_material_tags_follow_part_order(tmp_path, imprint_implementati
     h5m = str(tmp_path / "ordered.h5m")
     model.export_dagmc_h5m_file(filename=h5m, meshing_backend="gmsh", max_mesh_size=5)
     assert di.get_volumes_and_materials(h5m) == {1: "right", 2: "middle", 3: "left"}
+
+
+@pytest.mark.parametrize("export", ["export_dagmc_h5m_file", "export_gmsh_mesh_file"])
+def test_gmsh_overlap_error_names_the_material_tags(tmp_path, imprint_implementation, export):
+    """The gmsh paths name their parts by material tag, not CadQuery's random names."""
+    model = CadToDagmc()
+    model.add_cadquery_object(_boxes((0, 10), (5, 10)), material_tags=["steel", "water"])
+    suffix = "h5m" if export == "export_dagmc_h5m_file" else "msh"
+    options = {"meshing_backend": "gmsh"} if suffix == "h5m" else {}
+    with pytest.raises(ValueError) as error:
+        getattr(model, export)(filename=str(tmp_path / f"out.{suffix}"), **options)
+    assert "Parts 'steel' (solid 0) and 'water' (solid 1) overlap another part" in str(error.value)
+    assert "model.check_overlaps()" in str(error.value)
