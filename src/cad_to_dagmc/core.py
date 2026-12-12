@@ -1803,9 +1803,11 @@ class CadToDagmc:
         """Returns False, to skip imprinting, if the model is already imprinted.
 
         That is when the model is a single assembly that Assembly.imprint had
-        imprinted when it was added. CadQuery records this in
-        Assembly.imprinted and clears it when the assembly is changed, so
-        imprinting again would only repeat the work. Objects from separate
+        imprinted when it was added, so imprinting again would only repeat
+        the work. CadQuery records this in Assembly.imprinted and sets it back
+        to False when a part is added, but not when a part is moved or
+        replaced or the assembly is solved again, so after such a change the
+        user sets it to False to have the export imprint. Objects from separate
         add_cadquery_object calls have not been imprinted against each other,
         so they are imprinted as usual.
         """

@@ -205,9 +205,15 @@ merged), you can leave out `imprint=False`. cad_to_dagmc sees that the
 assembly is already imprinted and skips its own imprint, so the parts keep the
 glue they were imprinted with. That only happens when the assembly is the one
 object added: objects from separate `add_cadquery_object()` calls have not been
-imprinted against each other, so they are imprinted as usual. CadQuery clears
-`imprinted` when the assembly changes, for example when a part is added, so an
-assembly changed after its imprint is imprinted again.
+imprinted against each other, so they are imprinted as usual. CadQuery sets
+`imprinted` back to `False` when a part or subassembly is added, so an assembly
+added to after its imprint is imprinted again. It does not do this when a part
+is moved or replaced (by assigning to its `loc` or `obj`), or when `solve()`
+places the parts again. After a change like that, call `assembly.imprint()`
+again or set `assembly.imprinted = False`, otherwise the export skips the
+imprint and any new contact is left unconnected, without an error. Setting
+`assembly.imprinted = False` is also how to make the export imprint an assembly
+again with a different glue.
 
 An assembly with a single part has nothing to imprint, and `Assembly.imprint`
 fails on it, so only imprint assemblies of two or more parts.

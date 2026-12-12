@@ -1,7 +1,7 @@
 """An assembly already imprinted with Assembly.imprint is not imprinted again.
 
 CadQuery records the imprint in Assembly.imprinted (CadQuery/cadquery#2142)
-and clears it when the assembly is changed afterwards. When the model is one
+and clears it when a part is added afterwards. When the model is one
 such assembly, the export skips its own imprint, whatever imprint mode it is
 given, as the assembly's own imprint has already connected the parts.
 """
@@ -202,6 +202,25 @@ def test_the_skip_follows_assembly_imprinted(tmp_path, imprints, meshing_backend
     _export_h5m(model, tmp_path, meshing_backend)
 
     assert imprints == []
+
+
+@needs_imprint_tracking
+def test_clearing_the_flag_imprints_again(tmp_path, imprints):
+    """The documented way to imprint again after a change CadQuery does not
+    track, such as moving a part, or to imprint with a different glue."""
+    assembly = _boxes().imprint(glue="full")
+    # slide the small box along the big box's top, onto a new contact
+    assembly.objects["small"].loc = cq.Location((2, 0, 0))
+    assert assembly.imprinted
+    assembly.imprinted = False
+
+    model = CadToDagmc()
+    model.add_cadquery_object(assembly, material_tags="assembly_names")
+    filename = _export_h5m(model, tmp_path, "gmsh", imprint="partial")
+
+    assert imprints == ["partial"]
+    # the new contact is connected; skipping the imprint would leave none
+    assert _shared_surfaces(filename)
 
 
 def test_the_flag_is_read_when_the_assembly_is_added(tmp_path, imprints):
