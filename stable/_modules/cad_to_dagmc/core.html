@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>cad_to_dagmc.core &#8212; cad_to_dagmc 0.16.0 documentation</title>
+    <title>cad_to_dagmc.core &#8212; cad_to_dagmc 0.16.1 documentation</title>
   
   
   
@@ -34,7 +34,7 @@
     <link rel="stylesheet" type="text/css" href="../../_static/sphinx_autodoc_typehints.css?v=057ac668" />
     <link rel="stylesheet" type="text/css" href="../../_static/jupyter-sphinx.css" />
     <link rel="stylesheet" type="text/css" href="../../_static/thebelab.css" />
-    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=95c83b7e" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
     <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=c2a74fa0" />
   
   <!-- So that users can add custom icons -->
@@ -43,12 +43,12 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../_static/documentation_options.js?v=c59bce12"></script>
+    <script src="../../_static/documentation_options.js?v=325ed0a7"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/thebelab-helper.js"></script>
     <script src="../../_static/scripts/sphinx-book-theme.js?v=fab101a9"></script>
-    <script src="../../_static/design-tabs.js?v=f930bc37"></script>
+    <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.4/require.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/@jupyter-widgets/html-manager@^1.0.1/dist/embed-amd.js"></script>
     <script>DOCUMENTATION_OPTIONS.pagename = '_modules/cad_to_dagmc/core';</script>
@@ -58,7 +58,7 @@
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.0" />
+  <meta name="docsearch:version" content="0.16.1" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -185,8 +185,8 @@
       
     
     
-    <img src="../../_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.16.0 documentation - Home"/>
-    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.16.0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
   
   
 </a></div>
@@ -210,7 +210,7 @@
 <li class="toctree-l1"><a class="reference internal" href="../../inputs/cadquery_objects.html">CadQuery Objects</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../inputs/cadquery_assemblies.html">CadQuery Assemblies</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../inputs/step_files.html">STEP Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../inputs/gmsh_files.html">GMSH Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../inputs/gmsh_files.html">Gmsh Files</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Material Tagging</span></p>
 <ul class="nav bd-sidenav">
@@ -218,31 +218,32 @@
 <li class="toctree-l1"><a class="reference internal" href="../../material_tagging/manual_tags.html">Manual Material Tags</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../material_tagging/assembly_names.html">Assembly Names as Material Tags</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../material_tagging/assembly_materials.html">Assembly Materials as Tags</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../material_tagging/gmsh_physical_groups.html">GMSH Physical Groups</a></li>
-</ul>
-<p aria-level="2" class="caption" role="heading"><span class="caption-text">Outputs</span></p>
-<ul class="nav bd-sidenav">
-<li class="toctree-l1"><a class="reference internal" href="../../outputs/index.html">Output Formats</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../outputs/dagmc_h5m.html">DAGMC H5M Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../outputs/unstructured_vtk.html">Unstructured Mesh VTK Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../outputs/gmsh_mesh.html">GMSH Mesh Files</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../outputs/conformal_meshes.html">Conformal Meshes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../material_tagging/gmsh_physical_groups.html">Gmsh Physical Groups</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Meshing</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../meshing/index.html">Meshing Backends</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../meshing/cad_to_dagmc_mesher_backend.html">cad-to-dagmc-mesher Backend</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../meshing/gmsh_backend.html">GMSH Backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../meshing/gmsh_backend.html">Gmsh Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../meshing/mesh_sizing.html">Per-Volume Mesh Sizing</a></li>
+</ul>
+<p aria-level="2" class="caption" role="heading"><span class="caption-text">Outputs</span></p>
+<ul class="nav bd-sidenav">
+<li class="toctree-l1"><a class="reference internal" href="../../outputs/index.html">Output Formats</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../outputs/dagmc_h5m.html">DAGMC h5m Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../outputs/unstructured_vtk.html">Unstructured Mesh VTK Files</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../outputs/conformal_meshes.html">Conformal Meshes</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../outputs/gmsh_mesh.html">Gmsh Mesh Files</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Advanced</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../advanced/index.html">Advanced Options</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../advanced/geometry_scaling.html">Geometry Scaling</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../advanced/imprinting.html">Imprinting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../advanced/overlaps.html">Checking for Overlaps</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../advanced/implicit_complement.html">Implicit Complement</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../advanced/parallel_processing.html">Parallel Processing</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../advanced/h5m_backends.html">H5M File Backends</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../advanced/h5m_backends.html">h5m Backends</a></li>
 </ul>
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Reference</span></p>
 <ul class="nav bd-sidenav">
@@ -388,6 +389,8 @@
 <span class="kn">from</span><span class="w"> </span><span class="nn">cadquery.occ_impl.importers.assembly</span><span class="w"> </span><span class="kn">import</span> <span class="n">importStep</span> <span class="k">as</span> <span class="n">importStepAssembly</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">cadquery.occ_impl.shapes</span><span class="w"> </span><span class="kn">import</span> <span class="n">setThreads</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">OCP.OSD</span><span class="w"> </span><span class="kn">import</span> <span class="n">OSD_Parallel</span><span class="p">,</span> <span class="n">OSD_ThreadPool</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">OCP.TopAbs</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopAbs_SOLID</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">OCP.TopExp</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopExp_Explorer</span>
 <span class="kn">from</span><span class="w"> </span><span class="nn">OCP.TopoDS</span><span class="w"> </span><span class="kn">import</span> <span class="n">TopoDS_Iterator</span>
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cad_to_dagmc</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
@@ -1645,12 +1648,45 @@
             <span class="k">if</span> <span class="ow">not</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">material_tag</span><span class="p">,</span> <span class="nb">str</span><span class="p">):</span>
                 <span class="n">msg</span> <span class="o">=</span> <span class="s2">"material_tags should be an iterable of strings."</span>
                 <span class="k">raise</span> <span class="ne">TypeError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
-            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">material_tag</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">28</span><span class="p">:</span>
-                <span class="n">msg</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="sa">f</span><span class="s2">"Material tag </span><span class="si">{</span><span class="n">material_tag</span><span class="si">}</span><span class="s2"> is too long. DAGMC will truncate this material tag "</span>
-                    <span class="sa">f</span><span class="s2">"to 28 characters. The resulting tag in the h5m file will be </span><span class="si">{</span><span class="n">material_tag</span><span class="p">[:</span><span class="mi">28</span><span class="p">]</span><span class="si">}</span><span class="s2">"</span>
-                <span class="p">)</span>
-                <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="n">_check_tag_lengths</span><span class="p">(</span><span class="n">material_tags</span><span class="p">)</span>
+
+
+<span class="c1"># The h5m writers store each group name in 32 bytes and DAGMC reads it as a</span>
+<span class="c1"># null-terminated string, so "mat:", the tag and the null byte must fit in 32</span>
+<span class="c1"># bytes. The implicit complement group name also carries a "_comp" suffix.</span>
+<span class="n">_MAX_MATERIAL_TAG_LENGTH</span> <span class="o">=</span> <span class="mi">32</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="s2">"mat:"</span><span class="p">)</span> <span class="o">-</span> <span class="mi">1</span>
+<span class="n">_MAX_IMPLICIT_COMPLEMENT_TAG_LENGTH</span> <span class="o">=</span> <span class="n">_MAX_MATERIAL_TAG_LENGTH</span> <span class="o">-</span> <span class="nb">len</span><span class="p">(</span><span class="s2">"_comp"</span><span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_tag_lengths</span><span class="p">(</span>
+    <span class="n">material_tags</span><span class="o">=</span><span class="p">(),</span> <span class="n">implicit_complement_material_tag</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span>
+<span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Warns about tags too long for the 32-byte group names in the h5m file.</span>
+
+<span class="sd">    A longer tag leaves no room for the null byte that ends the name, or is</span>
+<span class="sd">    cut short, and OpenMC then does not find the material.</span>
+<span class="sd">    """</span>
+    <span class="k">for</span> <span class="n">material_tag</span> <span class="ow">in</span> <span class="n">material_tags</span><span class="p">:</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">material_tag</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">_MAX_MATERIAL_TAG_LENGTH</span><span class="p">:</span>
+            <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Material tag </span><span class="si">{</span><span class="n">material_tag</span><span class="si">}</span><span class="s2"> is too long. It has "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">material_tag</span><span class="p">)</span><span class="si">}</span><span class="s2"> characters and must have "</span>
+                <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_MAX_MATERIAL_TAG_LENGTH</span><span class="si">}</span><span class="s2"> or fewer to fit in the h5m file, "</span>
+                <span class="s2">"otherwise DAGMC misreads it and OpenMC does not find the "</span>
+                <span class="s2">"material."</span>
+            <span class="p">)</span>
+    <span class="k">if</span> <span class="p">(</span>
+        <span class="n">implicit_complement_material_tag</span>
+        <span class="ow">and</span> <span class="nb">len</span><span class="p">(</span><span class="n">implicit_complement_material_tag</span><span class="p">)</span> <span class="o">&gt;</span> <span class="n">_MAX_IMPLICIT_COMPLEMENT_TAG_LENGTH</span>
+    <span class="p">):</span>
+        <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
+            <span class="s2">"Implicit complement material tag "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">implicit_complement_material_tag</span><span class="si">}</span><span class="s2"> is too long. It has "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">implicit_complement_material_tag</span><span class="p">)</span><span class="si">}</span><span class="s2"> characters and must have "</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">_MAX_IMPLICIT_COMPLEMENT_TAG_LENGTH</span><span class="si">}</span><span class="s2"> or fewer, because the h5m "</span>
+            <span class="s2">"file stores it with a _comp suffix. Otherwise DAGMC misreads it "</span>
+            <span class="s2">"and OpenMC does not find the material."</span>
+        <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">order_material_ids_by_brep_order</span><span class="p">(</span><span class="n">original_ids</span><span class="p">,</span> <span class="n">scrambled_id</span><span class="p">,</span> <span class="n">material_tags</span><span class="p">):</span>
@@ -1818,6 +1854,8 @@
         <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Number of volumes </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">dims_and_vol_ids</span><span class="p">)</span><span class="si">}</span><span class="s2"> is not equal to number of material tags </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">material_tags</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
+    <span class="n">_check_tag_lengths</span><span class="p">(</span><span class="n">material_tags</span><span class="p">,</span> <span class="n">implicit_complement_material_tag</span><span class="p">)</span>
+
     <span class="n">vertices</span><span class="p">,</span> <span class="n">triangles_by_solid_by_face</span> <span class="o">=</span> <span class="n">mesh_to_vertices_and_triangles</span><span class="p">(</span>
         <span class="n">dims_and_vol_ids</span><span class="o">=</span><span class="n">dims_and_vol_ids</span>
     <span class="p">)</span>
@@ -1885,22 +1923,27 @@
 <span class="sd">    """</span>
 
     <span class="n">gmsh</span><span class="o">.</span><span class="n">initialize</span><span class="p">()</span>
-    <span class="n">gmsh</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">gmsh_filename</span><span class="p">)</span>
+    <span class="c1"># finalize in a finally so a bad file or a tag count mismatch does not</span>
+    <span class="c1"># leave the gmsh session open</span>
+    <span class="k">try</span><span class="p">:</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">open</span><span class="p">(</span><span class="n">gmsh_filename</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="n">material_tags</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
-        <span class="n">material_tags</span> <span class="o">=</span> <span class="n">_get_material_tags_from_gmsh</span><span class="p">()</span>
+        <span class="k">if</span> <span class="n">material_tags</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">material_tags</span> <span class="o">=</span> <span class="n">_get_material_tags_from_gmsh</span><span class="p">()</span>
 
-    <span class="n">dims_and_vol_ids</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getEntities</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
+        <span class="n">dims_and_vol_ids</span> <span class="o">=</span> <span class="n">gmsh</span><span class="o">.</span><span class="n">model</span><span class="o">.</span><span class="n">getEntities</span><span class="p">(</span><span class="mi">3</span><span class="p">)</span>
 
-    <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dims_and_vol_ids</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">material_tags</span><span class="p">):</span>
-        <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Number of volumes </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">dims_and_vol_ids</span><span class="p">)</span><span class="si">}</span><span class="s2"> is not equal to number of material tags </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">material_tags</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
+        <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">dims_and_vol_ids</span><span class="p">)</span> <span class="o">!=</span> <span class="nb">len</span><span class="p">(</span><span class="n">material_tags</span><span class="p">):</span>
+            <span class="n">msg</span> <span class="o">=</span> <span class="sa">f</span><span class="s2">"Number of volumes </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">dims_and_vol_ids</span><span class="p">)</span><span class="si">}</span><span class="s2"> is not equal to number of material tags </span><span class="si">{</span><span class="nb">len</span><span class="p">(</span><span class="n">material_tags</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">msg</span><span class="p">)</span>
 
-    <span class="n">vertices</span><span class="p">,</span> <span class="n">triangles_by_solid_by_face</span> <span class="o">=</span> <span class="n">mesh_to_vertices_and_triangles</span><span class="p">(</span>
-        <span class="n">dims_and_vol_ids</span><span class="o">=</span><span class="n">dims_and_vol_ids</span>
-    <span class="p">)</span>
+        <span class="n">_check_tag_lengths</span><span class="p">(</span><span class="n">material_tags</span><span class="p">,</span> <span class="n">implicit_complement_material_tag</span><span class="p">)</span>
 
-    <span class="n">gmsh</span><span class="o">.</span><span class="n">finalize</span><span class="p">()</span>
+        <span class="n">vertices</span><span class="p">,</span> <span class="n">triangles_by_solid_by_face</span> <span class="o">=</span> <span class="n">mesh_to_vertices_and_triangles</span><span class="p">(</span>
+            <span class="n">dims_and_vol_ids</span><span class="o">=</span><span class="n">dims_and_vol_ids</span>
+        <span class="p">)</span>
+    <span class="k">finally</span><span class="p">:</span>
+        <span class="n">gmsh</span><span class="o">.</span><span class="n">finalize</span><span class="p">()</span>
 
     <span class="n">h5m_filename</span> <span class="o">=</span> <span class="n">vertices_to_h5m</span><span class="p">(</span>
         <span class="n">vertices</span><span class="o">=</span><span class="n">vertices</span><span class="p">,</span>
@@ -1923,6 +1966,9 @@
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">):</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">parts</span> <span class="o">=</span> <span class="p">[]</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">material_tags</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="c1"># The solids given to add_cadquery_object, before scaling, so that a</span>
+        <span class="c1"># solid added again by a later call is caught as an overlap</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_added_solids</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">cq</span><span class="o">.</span><span class="n">Shape</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
         <span class="c1"># The cad-to-dagmc-mesher refinement report from the last export, or</span>
         <span class="c1"># None when no refinement ran.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">refinement</span> <span class="o">=</span> <span class="kc">None</span>
@@ -1938,7 +1984,7 @@
 <span class="w">        </span><span class="sd">"""Loads the parts from stp file into the model.</span>
 
 <span class="sd">        Args:</span>
-<span class="sd">            filename: the filename used to save the html graph.</span>
+<span class="sd">            filename: the path of the STEP file to load.</span>
 <span class="sd">            material_tags: the names of the DAGMC material tags to assign.</span>
 <span class="sd">                Can be a list of strings (one per volume), or one of the</span>
 <span class="sd">                special strings "assembly_names" or "assembly_materials" to</span>
@@ -2006,7 +2052,7 @@
 <span class="sd">                simulations.</span>
 
 <span class="sd">        Returns:</span>
-<span class="sd">            int: number of volumes in the stp file.</span>
+<span class="sd">            int: number of volumes added from the CadQuery object.</span>
 <span class="sd">        """</span>
 
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">material_tags</span><span class="p">,</span> <span class="nb">str</span><span class="p">)</span> <span class="ow">and</span> <span class="n">material_tags</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span>
@@ -2016,6 +2062,8 @@
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s2">"If material_tags is a string it must be 'assembly_materials' or 'assembly_names' but got </span><span class="si">{</span><span class="n">material_tags</span><span class="si">}</span><span class="s2">"</span>
             <span class="p">)</span>
+
+        <span class="n">added_solids</span> <span class="o">=</span> <span class="n">_check_no_repeated_solids</span><span class="p">(</span><span class="n">cadquery_object</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_added_solids</span><span class="p">)</span>
 
         <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cadquery_object</span><span class="p">,</span> <span class="n">cq</span><span class="o">.</span><span class="n">assembly</span><span class="o">.</span><span class="n">Assembly</span><span class="p">):</span>
             <span class="c1"># look for materials in each part of the assembly</span>
@@ -2070,8 +2118,75 @@
         <span class="k">if</span> <span class="n">material_tags</span><span class="p">:</span>
             <span class="bp">self</span><span class="o">.</span><span class="n">material_tags</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">material_tags</span> <span class="o">+</span> <span class="n">material_tags</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">parts</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">parts</span> <span class="o">+</span> <span class="n">scaled_iterable_solids</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_added_solids</span> <span class="o">|=</span> <span class="n">added_solids</span>
 
         <span class="k">return</span> <span class="nb">len</span><span class="p">(</span><span class="n">scaled_iterable_solids</span><span class="p">)</span></div>
+
+
+<div class="viewcode-block" id="CadToDagmc.check_overlaps">
+<a class="viewcode-back" href="../../api.html#cad_to_dagmc.CadToDagmc.check_overlaps">[docs]</a>
+    <span class="k">def</span><span class="w"> </span><span class="nf">check_overlaps</span><span class="p">(</span>
+        <span class="bp">self</span><span class="p">,</span>
+        <span class="n">scale_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
+        <span class="o">*</span><span class="p">,</span>
+        <span class="n">material_tags</span><span class="p">:</span> <span class="n">Iterable</span><span class="p">[</span><span class="nb">str</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">max_seconds</span><span class="p">:</span> <span class="nb">float</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">,</span>
+        <span class="n">progress</span><span class="p">:</span> <span class="nb">bool</span> <span class="o">=</span> <span class="kc">True</span><span class="p">,</span>
+    <span class="p">):</span>
+<span class="w">        </span><span class="sd">"""Finds every pair of solids that share volume, exactly.</span>
+
+<span class="sd">        Intersects each pair of solids whose bounding boxes overlap and reports</span>
+<span class="sd">        the material they share: how much, where, and whether it is a thin</span>
+<span class="sd">        layer along a contact surface. Run it on CAD you have not checked</span>
+<span class="sd">        before exporting. Exporting does not run it, because on a large model it</span>
+<span class="sd">        can take hours; the overlap checks exporting does run cost nothing but</span>
+<span class="sd">        do not see every overlap (two intersecting spheres, for instance).</span>
+
+<span class="sd">        Needs cad-to-dagmc-mesher.</span>
+
+<span class="sd">        Args:</span>
+<span class="sd">            scale_factor: the scale_factor you will export with, so the volumes</span>
+<span class="sd">                and lengths reported are those of the exported geometry.</span>
+<span class="sd">            material_tags: check only the pairs involving solids with these</span>
+<span class="sd">                material tags, against every solid. None (the default) checks</span>
+<span class="sd">                every pair.</span>
+<span class="sd">            max_seconds: stop starting new pairs after this many seconds and</span>
+<span class="sd">                report the rest as unchecked. None (the default) checks every</span>
+<span class="sd">                pair.</span>
+<span class="sd">            progress: print each overlap as it is found, and a progress line</span>
+<span class="sd">                about once a minute.</span>
+
+<span class="sd">        Returns:</span>
+<span class="sd">            The mesher's CadOverlapReport, with solids named by material tag and</span>
+<span class="sd">            their position in the model, as in ``'steel (solid 0)'``.</span>
+<span class="sd">            ``report.clean`` is True only when every pair was checked and none</span>
+<span class="sd">            overlaps; ``print(report)`` gives the details and what to do.</span>
+<span class="sd">        """</span>
+        <span class="k">try</span><span class="p">:</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">cad_to_dagmc_mesher.cad</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_cad_overlaps</span>
+        <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
+            <span class="k">raise</span> <span class="n">CadToDagmcMesherNotFoundError</span><span class="p">()</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+        <span class="c1"># Named as the report should read, so the progress lines printed as it</span>
+        <span class="c1"># runs and the report it returns both say 'steel (solid 0)'.</span>
+        <span class="n">names</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2"> (solid </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">)"</span> <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material_tags</span><span class="p">)</span>
+        <span class="p">]</span>
+        <span class="n">solids</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="k">if</span> <span class="n">material_tags</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
+            <span class="n">wanted</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">material_tags</span><span class="p">)</span>
+            <span class="n">unknown</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">wanted</span> <span class="o">-</span> <span class="nb">set</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">material_tags</span><span class="p">))</span>
+            <span class="k">if</span> <span class="n">unknown</span><span class="p">:</span>
+                <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"No solid has the material tag(s) </span><span class="si">{</span><span class="n">unknown</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
+            <span class="n">solids</span> <span class="o">=</span> <span class="p">[</span>
+                <span class="n">name</span> <span class="k">for</span> <span class="n">name</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">material_tags</span><span class="p">)</span> <span class="k">if</span> <span class="n">tag</span> <span class="ow">in</span> <span class="n">wanted</span>
+            <span class="p">]</span>
+        <span class="k">return</span> <span class="n">check_cad_overlaps</span><span class="p">(</span>
+            <span class="n">_build_assembly</span><span class="p">(</span><span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">,</span> <span class="n">scale_factor</span><span class="p">,</span> <span class="n">names</span><span class="o">=</span><span class="n">names</span><span class="p">),</span>
+            <span class="n">solids</span><span class="o">=</span><span class="n">solids</span><span class="p">,</span>
+            <span class="n">max_seconds</span><span class="o">=</span><span class="n">max_seconds</span><span class="p">,</span>
+            <span class="n">progress</span><span class="o">=</span><span class="n">progress</span><span class="p">,</span>
+        <span class="p">)</span></div>
 
 
 <div class="viewcode-block" id="CadToDagmc.export_unstructured_mesh_file">
@@ -2179,10 +2294,11 @@
 <span class="sd">            tolerance: linear deflection tolerance for the surface mesh, used by</span>
 <span class="sd">                the cad-to-dagmc-mesher backend. This is in the units of the</span>
 <span class="sd">                SCALED geometry, since scale_factor is applied before meshing,</span>
-<span class="sd">                so scale it alongside scale_factor. With scale_factor=100 the</span>
-<span class="sd">                0.01 default is a 0.1 mm deflection, which on a large model can</span>
-<span class="sd">                produce a very fine mesh and exhaust memory. The same applies to</span>
-<span class="sd">                min_mesh_size/max_mesh_size/set_size for the gmsh backend.</span>
+<span class="sd">                so scale it alongside scale_factor. The 0.5 default is a 5 mm</span>
+<span class="sd">                deflection when the scaled geometry is in cm. A small tolerance</span>
+<span class="sd">                on a large model can produce a very fine mesh and exhaust</span>
+<span class="sd">                memory. The same applies to min_mesh_size/max_mesh_size/set_size</span>
+<span class="sd">                for the gmsh backend.</span>
 <span class="sd">            angular_tolerance: angular deflection tolerance for the surface mesh,</span>
 <span class="sd">                used by the cad-to-dagmc-mesher backend. An angle, so unaffected</span>
 <span class="sd">                by scale_factor.</span>
@@ -2542,12 +2658,13 @@
 <span class="sd">                the SCALED geometry, so the same number means the same thing on</span>
 <span class="sd">                the output mesh whichever backend is used. For example with</span>
 <span class="sd">                scale_factor=100 (m to cm) a tolerance of 0.5 is a 5 mm</span>
-<span class="sd">                deflection. Note this means the defaults get finer as</span>
-<span class="sd">                scale_factor grows: the cad-to-dagmc-mesher tolerance default of</span>
-<span class="sd">                0.01 is a 0.1 mm deflection at scale_factor=100, which on a large</span>
-<span class="sd">                model can produce a very fine mesh and exhaust memory, so scale</span>
-<span class="sd">                the tolerance along with the geometry. angular_tolerance is an</span>
-<span class="sd">                angle and so is unaffected by scaling.</span>
+<span class="sd">                deflection. Note this means the defaults get finer, relative to</span>
+<span class="sd">                the geometry, as scale_factor grows: the cad-to-dagmc-mesher</span>
+<span class="sd">                tolerance default of 0.5 is a 5 mm deflection on geometry</span>
+<span class="sd">                scaled to cm, whatever the scale_factor. A small tolerance on a</span>
+<span class="sd">                large model can produce a very fine mesh and exhaust memory, so</span>
+<span class="sd">                scale the tolerance along with the geometry. angular_tolerance is an angle and so is</span>
+<span class="sd">                unaffected by scaling.</span>
 <span class="sd">            imprint: "partial" (default) for non-overlapping contact, "full" for</span>
 <span class="sd">                exactly coincident whole faces, None to imprint without glue, or</span>
 <span class="sd">                False to skip imprinting entirely. None does not mean the default.</span>
@@ -2796,6 +2913,10 @@
                     <span class="s2">"The following parameters are ignored when using "</span>
                     <span class="sa">f</span><span class="s2">"cad-to-dagmc-mesher backend: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unused_params</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
+
+        <span class="n">_check_tag_lengths</span><span class="p">(</span>
+            <span class="n">implicit_complement_material_tag</span><span class="o">=</span><span class="n">implicit_complement_material_tag</span>
+        <span class="p">)</span>
 
         <span class="n">assembly</span> <span class="o">=</span> <span class="n">cq</span><span class="o">.</span><span class="n">Assembly</span><span class="p">()</span>
         <span class="k">for</span> <span class="n">part</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">parts</span><span class="p">:</span>
@@ -3146,35 +3267,122 @@
             <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tet_data"</span><span class="p">),</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="n">OverlappingSolidsError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="c1"># Imprinting fused two or more solids together, which means they overlap.</span>
-        <span class="c1"># That geometry cannot be written as valid DAGMC: a region inside two</span>
-        <span class="c1"># volumes has no single material, and a DAGMC surface separates at most</span>
-        <span class="c1"># two volumes. It is better to say so than to mesh it, because the result</span>
-        <span class="c1"># is silently wrong rather than obviously broken -- it is watertight, it</span>
-        <span class="c1"># transports, and the material in the shared region is whichever volume</span>
-        <span class="c1"># DAGMC happens to resolve first.</span>
+        <span class="c1"># The input solids overlap. That geometry cannot be written as valid</span>
+        <span class="c1"># DAGMC: a region inside two volumes has no single material, and a DAGMC</span>
+        <span class="c1"># surface separates at most two volumes. It is better to say so than to</span>
+        <span class="c1"># mesh it, because the result is silently wrong rather than obviously</span>
+        <span class="c1"># broken -- it is watertight, it transports, and the material in the</span>
+        <span class="c1"># shared region is whichever volume DAGMC happens to resolve first.</span>
         <span class="c1">#</span>
-        <span class="c1"># The mesher names the solids it could not find, but those are the</span>
-        <span class="c1"># synthetic per-solid names from _solid_names, so they are re-expressed</span>
-        <span class="c1"># here as the material tags the caller actually supplied.</span>
-        <span class="n">fused</span> <span class="o">=</span> <span class="nb">sorted</span><span class="p">({</span>
-            <span class="n">tag_by_name</span><span class="p">[</span><span class="n">name</span><span class="p">]</span>
-            <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">names</span>
-            <span class="k">if</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">tag_by_name</span>
-        <span class="p">})</span>
-        <span class="n">detail</span> <span class="o">=</span> <span class="p">(</span>
-            <span class="sa">f</span><span class="s2">" The solids tagged </span><span class="si">{</span><span class="n">fused</span><span class="si">}</span><span class="s2"> could not be told apart after imprinting."</span>
-            <span class="k">if</span> <span class="n">fused</span> <span class="k">else</span> <span class="s2">""</span>
+        <span class="c1"># The mesher's message says which solids overlap, by how much, where,</span>
+        <span class="c1"># and what to do about it, so it is passed on whole. Only its names</span>
+        <span class="c1"># change, from the synthetic per-solid names of _solid_names to the</span>
+        <span class="c1"># caller's material tags, with the solid's position in the input at</span>
+        <span class="c1"># its first mention on each line.</span>
+        <span class="n">lines</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">line</span> <span class="ow">in</span> <span class="nb">str</span><span class="p">(</span><span class="n">e</span><span class="p">)</span><span class="o">.</span><span class="n">splitlines</span><span class="p">():</span>
+            <span class="k">for</span> <span class="n">index</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">names</span><span class="p">):</span>
+                <span class="n">line</span> <span class="o">=</span> <span class="n">line</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+                    <span class="nb">repr</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tag_by_name</span><span class="p">[</span><span class="n">name</span><span class="p">]</span><span class="si">!r}</span><span class="s2"> (solid </span><span class="si">{</span><span class="n">index</span><span class="si">}</span><span class="s2">)"</span><span class="p">,</span> <span class="mi">1</span>
+                <span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span><span class="nb">repr</span><span class="p">(</span><span class="n">name</span><span class="p">),</span> <span class="nb">repr</span><span class="p">(</span><span class="n">tag_by_name</span><span class="p">[</span><span class="n">name</span><span class="p">]))</span>
+            <span class="n">lines</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">line</span><span class="p">)</span>
+        <span class="c1"># Pointed at the method a cad_to_dagmc user calls, with the same check.</span>
+        <span class="n">detail</span> <span class="o">=</span> <span class="s2">"</span><span class="se">\n</span><span class="s2">"</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">lines</span><span class="p">)</span><span class="o">.</span><span class="n">replace</span><span class="p">(</span>
+            <span class="s2">"check_cad_overlaps(assembly)"</span><span class="p">,</span> <span class="s2">"model.check_overlaps()"</span>
         <span class="p">)</span>
-        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-            <span class="s2">"Overlapping solids in the CAD."</span> <span class="o">+</span> <span class="n">detail</span> <span class="o">+</span> <span class="s2">" Overlapping geometry is "</span>
-            <span class="s2">"invalid for DAGMC: a region inside two volumes has no single "</span>
-            <span class="s2">"material, so transport through it is not well defined. Resolve the "</span>
-            <span class="s2">"overlaps before meshing, for example by boolean-subtracting the "</span>
-            <span class="s2">"inner solid from the outer one "</span>
-            <span class="s2">"(outer = outer.cut(inner)) so the two share a surface instead of a "</span>
-            <span class="s2">"volume."</span>
-        <span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+        <span class="n">header</span> <span class="o">=</span> <span class="s2">"Overlapping solids in the input CAD:"</span>
+        <span class="k">if</span> <span class="n">detail</span><span class="o">.</span><span class="n">startswith</span><span class="p">(</span><span class="n">header</span><span class="p">):</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="s2">"Overlapping solids in the CAD:"</span> <span class="o">+</span> <span class="n">detail</span><span class="p">[</span><span class="nb">len</span><span class="p">(</span><span class="n">header</span><span class="p">):]</span>
+        <span class="k">else</span><span class="p">:</span>
+            <span class="n">message</span> <span class="o">=</span> <span class="s2">"Overlapping solids in the CAD. "</span> <span class="o">+</span> <span class="n">detail</span>
+        <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="n">message</span><span class="p">)</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+
+
+<span class="n">_REPEATED_SOLID_ADVICE</span> <span class="o">=</span> <span class="p">(</span>
+    <span class="s2">"so more than one volume claims the same region. Overlapping geometry is "</span>
+    <span class="s2">"invalid for DAGMC: a region inside two volumes has no single material, so "</span>
+    <span class="s2">"transport through it is not well defined. An assembly of overlapping parts "</span>
+    <span class="s2">"imprinted with Assembly.imprint is left like this, with the region the "</span>
+    <span class="s2">"parts share in each of them. Resolve the overlaps before imprinting, for "</span>
+    <span class="s2">"example by boolean-subtracting the inner solid from the outer one "</span>
+    <span class="s2">"(outer = outer.cut(inner)) so the two share a surface instead of a "</span>
+    <span class="s2">"volume, and run model.check_overlaps() to find others."</span>
+<span class="p">)</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_check_no_repeated_solids</span><span class="p">(</span><span class="n">cadquery_object</span><span class="p">,</span> <span class="n">already_added</span><span class="o">=</span><span class="nb">frozenset</span><span class="p">())</span> <span class="o">-&gt;</span> <span class="nb">set</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Raises a ValueError if a solid is in the CadQuery object twice, or was</span>
+<span class="sd">    already added to the model.</span>
+
+<span class="sd">    A solid held by two parts is a region both parts claim, so it is an</span>
+<span class="sd">    overlap whatever the geometry looks like. Assembly.imprint leaves</span>
+<span class="sd">    overlapping parts this way, with the region they share in both of them,</span>
+<span class="sd">    and exporting such an assembly with imprint=False skips the overlap</span>
+<span class="sd">    checks that come with the export's own imprint. CadQuery's Solids() drops</span>
+<span class="sd">    repeats, so without this check the result is a confusing mismatch</span>
+<span class="sd">    between the number of volumes and the number of material tags.</span>
+
+<span class="sd">    The same shape placed at two locations is two different solids, so</span>
+<span class="sd">    reusing one part several times in an assembly is fine.</span>
+
+<span class="sd">    Args:</span>
+<span class="sd">        cadquery_object: the object being added to the model.</span>
+<span class="sd">        already_added: the solids added to the model by earlier calls.</span>
+
+<span class="sd">    Returns:</span>
+<span class="sd">        The solids in the object, to add to already_added once it is added.</span>
+<span class="sd">    """</span>
+    <span class="k">if</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cadquery_object</span><span class="p">,</span> <span class="n">cq</span><span class="o">.</span><span class="n">assembly</span><span class="o">.</span><span class="n">Assembly</span><span class="p">):</span>
+        <span class="n">placed</span> <span class="o">=</span> <span class="p">[</span>
+            <span class="p">(</span><span class="n">obj</span><span class="o">.</span><span class="n">moved</span><span class="p">(</span><span class="n">loc</span><span class="p">),</span> <span class="n">name</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span>
+            <span class="k">for</span> <span class="n">obj</span><span class="p">,</span> <span class="n">name</span><span class="p">,</span> <span class="n">loc</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">cadquery_object</span>
+        <span class="p">]</span>
+    <span class="k">elif</span> <span class="nb">isinstance</span><span class="p">(</span><span class="n">cadquery_object</span><span class="p">,</span> <span class="n">cq</span><span class="o">.</span><span class="n">Shape</span><span class="p">):</span>
+        <span class="n">placed</span> <span class="o">=</span> <span class="p">[(</span><span class="n">cadquery_object</span><span class="p">,</span> <span class="kc">None</span><span class="p">)]</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">placed</span> <span class="o">=</span> <span class="p">[(</span><span class="n">cadquery_object</span><span class="o">.</span><span class="n">val</span><span class="p">(),</span> <span class="kc">None</span><span class="p">)]</span>
+
+    <span class="c1"># Every occurrence of every solid, which Solids() would deduplicate</span>
+    <span class="n">owners</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="n">cq</span><span class="o">.</span><span class="n">Shape</span><span class="p">,</span> <span class="nb">list</span><span class="p">[</span><span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">]]</span> <span class="o">=</span> <span class="p">{}</span>
+    <span class="k">for</span> <span class="n">shape</span><span class="p">,</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">placed</span><span class="p">:</span>
+        <span class="n">explorer</span> <span class="o">=</span> <span class="n">TopExp_Explorer</span><span class="p">(</span><span class="n">shape</span><span class="o">.</span><span class="n">wrapped</span><span class="p">,</span> <span class="n">TopAbs_SOLID</span><span class="p">)</span>
+        <span class="k">while</span> <span class="n">explorer</span><span class="o">.</span><span class="n">More</span><span class="p">():</span>
+            <span class="n">owners</span><span class="o">.</span><span class="n">setdefault</span><span class="p">(</span><span class="n">cq</span><span class="o">.</span><span class="n">Shape</span><span class="o">.</span><span class="n">cast</span><span class="p">(</span><span class="n">explorer</span><span class="o">.</span><span class="n">Current</span><span class="p">()),</span> <span class="p">[])</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
+            <span class="n">explorer</span><span class="o">.</span><span class="n">Next</span><span class="p">()</span>
+    <span class="n">repeated</span> <span class="o">=</span> <span class="p">[</span><span class="n">names</span> <span class="k">for</span> <span class="n">names</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">values</span><span class="p">()</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">names</span><span class="p">)</span> <span class="o">&gt;</span> <span class="mi">1</span><span class="p">]</span>
+    <span class="k">if</span> <span class="ow">not</span> <span class="n">repeated</span><span class="p">:</span>
+        <span class="n">earlier</span> <span class="o">=</span> <span class="p">[</span><span class="n">names</span> <span class="k">for</span> <span class="n">solid</span><span class="p">,</span> <span class="n">names</span> <span class="ow">in</span> <span class="n">owners</span><span class="o">.</span><span class="n">items</span><span class="p">()</span> <span class="k">if</span> <span class="n">solid</span> <span class="ow">in</span> <span class="n">already_added</span><span class="p">]</span>
+        <span class="k">if</span> <span class="n">earlier</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">placed</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+                <span class="n">which</span> <span class="o">=</span> <span class="s2">"The CadQuery object holds a solid"</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">parts</span> <span class="o">=</span> <span class="p">[</span><span class="nb">repr</span><span class="p">(</span><span class="n">n</span><span class="p">)</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">n</span> <span class="k">for</span> <span class="n">ns</span> <span class="ow">in</span> <span class="n">earlier</span> <span class="k">for</span> <span class="n">n</span> <span class="ow">in</span> <span class="n">ns</span><span class="p">)]</span>
+                <span class="n">which</span> <span class="o">=</span> <span class="p">(</span>
+                    <span class="sa">f</span><span class="s2">"Part </span><span class="si">{</span><span class="n">parts</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> holds a solid"</span> <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span>
+                    <span class="k">else</span> <span class="sa">f</span><span class="s2">"Parts </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">parts</span><span class="p">)</span><span class="si">}</span><span class="s2"> hold solids"</span>
+                <span class="p">)</span>
+            <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+                <span class="sa">f</span><span class="s2">"Overlapping solids in the CAD. </span><span class="si">{</span><span class="n">which</span><span class="si">}</span><span class="s2"> already added to the "</span>
+                <span class="s2">"model by an earlier add_cadquery_object call, "</span>
+                <span class="o">+</span> <span class="n">_REPEATED_SOLID_ADVICE</span>
+            <span class="p">)</span>
+        <span class="k">return</span> <span class="nb">set</span><span class="p">(</span><span class="n">owners</span><span class="p">)</span>
+
+    <span class="k">if</span> <span class="n">placed</span><span class="p">[</span><span class="mi">0</span><span class="p">][</span><span class="mi">1</span><span class="p">]</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
+        <span class="n">where</span> <span class="o">=</span> <span class="s2">"The CadQuery object holds the same solid more than once"</span>
+    <span class="k">else</span><span class="p">:</span>
+        <span class="n">groups</span> <span class="o">=</span> <span class="p">[]</span>
+        <span class="k">for</span> <span class="n">names</span> <span class="ow">in</span> <span class="n">repeated</span><span class="p">:</span>
+            <span class="n">unique</span> <span class="o">=</span> <span class="p">[</span><span class="nb">repr</span><span class="p">(</span><span class="n">name</span><span class="p">)</span> <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">names</span><span class="p">)]</span>
+            <span class="k">if</span> <span class="nb">len</span><span class="p">(</span><span class="n">unique</span><span class="p">)</span> <span class="o">==</span> <span class="mi">1</span><span class="p">:</span>
+                <span class="n">groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Part </span><span class="si">{</span><span class="n">unique</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span><span class="si">}</span><span class="s2"> holds the same solid more than once"</span><span class="p">)</span>
+            <span class="k">else</span><span class="p">:</span>
+                <span class="n">listed</span> <span class="o">=</span> <span class="s2">", "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unique</span><span class="p">[:</span><span class="o">-</span><span class="mi">1</span><span class="p">])</span> <span class="o">+</span> <span class="s2">" and "</span> <span class="o">+</span> <span class="n">unique</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span>
+                <span class="n">groups</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Parts </span><span class="si">{</span><span class="n">listed</span><span class="si">}</span><span class="s2"> hold the same solid"</span><span class="p">)</span>
+        <span class="n">where</span> <span class="o">=</span> <span class="s2">"; "</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="nb">dict</span><span class="o">.</span><span class="n">fromkeys</span><span class="p">(</span><span class="n">groups</span><span class="p">))</span>
+    <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
+        <span class="sa">f</span><span class="s2">"Overlapping solids in the CAD. </span><span class="si">{</span><span class="n">where</span><span class="si">}</span><span class="s2">, "</span> <span class="o">+</span> <span class="n">_REPEATED_SOLID_ADVICE</span>
+    <span class="p">)</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_get_all_leaf_children</span><span class="p">(</span><span class="n">assembly</span><span class="p">):</span>
