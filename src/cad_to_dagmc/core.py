@@ -251,16 +251,18 @@ def thread_limit(threads: int | None):
 
 
 def imprint_assembly(assembly, threads: int | None = None, glue: str | None = "partial"):
-    """Imprint a CadQuery assembly into a connected compound.
+    """Imprint a CadQuery assembly and return it as one connected compound.
 
-    Uses cadquery's BOPAlgo_Builder based imprint (CadQuery/cadquery#2069),
-    passing glue through to it. CadQuery 2.8.0's legacy MakeConnected imprint
-    always uses partial glue (BOPAlgo_GlueShift), so "partial" works without
-    a warning. "full" and None raise RuntimeError with upgrade advice.
-    Glue modes are the same as the export methods' imprint configuration.
+    The assembly is imprinted in place with cadquery's Assembly.imprint, so
+    every part keeps its own place in the assembly and the solids of the
+    returned compound come out in the order the parts were added. Material
+    tags given in that order therefore stay correct without any remapping.
+    On a CadQuery without Assembly.imprint, such as 2.8.0, the functional
+    imprint is used instead, the solids are put back in part order, and the
+    assembly is left as it was.
 
     Args:
-        assembly: the cadquery assembly to imprint.
+        assembly: the cadquery assembly to imprint, one solid per part.
         threads: the number of threads to imprint with. Fewer threads lowers
             the peak RAM of the imprint at the cost of speed. Defaults to None
             which leaves the thread count as it is.
@@ -269,22 +271,94 @@ def imprint_assembly(assembly, threads: int | None = None, glue: str | None = "p
             it does not select the default.
 
     Returns:
-        (imprinted_shape, imprinted_solids_with_original_ids)
+        The imprinted compound, one solid per part in assembly order.
+
+    Raises:
+        ValueError: if imprinting split a part into several solids, which
+            happens when solids overlap.
     """
 
     glue = _resolve_glue(glue)
     # Imprinting needs at least two solids to do anything. Skipping it for a
     # single solid is not just an optimization: the BOPAlgo_Builder based
     # imprint returns a Null shape when given fewer than two arguments.
-    id_map = {}
-    for obj, name, loc, _ in assembly:
-        for solid in obj.moved(loc).Solids():
-            id_map[solid] = name
-    if len(id_map) < 2:
-        solids = list(id_map)
-        compound = cq.occ_impl.shapes.Compound.makeCompound(solids)
-        return compound, {s: (id_map[s],) for s in solids}
+    compound = assembly.toCompound()
+    if len(compound.Solids()) < 2:
+        return compound
 
+    # TODO remove this fallback, and _imprint_assembly_without_assembly_imprint,
+    # once a CadQuery release includes CadQuery/cadquery#2128 (merged into
+    # master, not yet released), and pyproject.toml requires that release.
+    if not hasattr(cq.Assembly, "imprint"):
+        return _imprint_assembly_without_assembly_imprint(assembly, threads, glue)
+
+    with thread_limit(threads):
+        assembly.imprint(glue=glue)
+
+    # A part that overlaps another comes back as its own region plus the
+    # region the two share, and that shared region has no single material.
+    _raise_if_overlapping(
+        [name for obj, name, _, _ in assembly if len(obj.Solids()) > 1]
+    )
+    return assembly.toCompound()
+
+
+def _raise_if_overlapping(overlapping: list[str]) -> None:
+    """Raises a ValueError naming the overlapping parts, if there are any."""
+    if not overlapping:
+        return
+    described = [_describe_part(name) for name in overlapping]
+    if len(described) == 1:
+        which = f"Part {described[0]} overlaps"
+    else:
+        which = f"Parts {', '.join(described[:-1])} and {described[-1]} overlap"
+    raise ValueError(
+        f"Overlapping solids in the CAD. {which} another part. Overlapping "
+        "geometry is invalid for DAGMC: a region inside two volumes has no "
+        "single material, so transport through it is not well defined. Resolve "
+        "the overlaps before meshing, for example by boolean-subtracting the "
+        "inner solid from the outer one (outer = outer.cut(inner)) so the two "
+        "share a surface instead of a volume. model.check_overlaps() reports "
+        "where each overlap is and how big it is."
+    )
+
+
+def _describe_part(name: str) -> str:
+    """A part's name for messages: "'steel' (solid 0)" for a _solid_names name.
+
+    The assembly path in front of it, which CadQuery 2.8.0 adds when iterating
+    an assembly, is dropped.
+    """
+    name = name.rsplit("/", 1)[-1]
+    tag, _, index = name.rpartition("#")
+    if tag and index.isdigit():
+        return f"{tag!r} (solid {index})"
+    return repr(name)
+
+
+def _assembly_of_parts(parts, material_tags):
+    """An assembly of the model's parts, named after their material tags.
+
+    Named with _solid_names, so an error raised while imprinting it, such as
+    an overlap, names the parts by material tag rather than by the random
+    names CadQuery gives unnamed parts.
+    """
+    names = _solid_names(material_tags) if len(material_tags) == len(parts) else None
+    return _build_assembly(parts, names=names)
+
+
+# TODO remove once a CadQuery release includes CadQuery/cadquery#2128, and
+# pyproject.toml requires that release (see imprint_assembly).
+def _imprint_assembly_without_assembly_imprint(assembly, threads, glue):
+    """Imprints with the functional imprint, for CadQuery without Assembly.imprint.
+
+    The functional imprint returns the imprinted solids in its own order, with
+    the names of the parts each one came from. The solids are put back in the
+    order the parts were added, so the result matches Assembly.imprint.
+    CadQuery 2.8.0's legacy MakeConnected imprint always uses partial glue
+    (BOPAlgo_GlueShift), so "full" and None raise RuntimeError with upgrade
+    advice there.
+    """
     imprint = cq.occ_impl.assembly.imprint
     if "glue" not in inspect.signature(imprint).parameters:
         if glue != "partial":
@@ -296,9 +370,28 @@ def imprint_assembly(assembly, threads: int | None = None, glue: str | None = "p
                 "including CadQuery/cadquery#2069."
             )
         with thread_limit(threads):
-            return imprint(assembly)
-    with thread_limit(threads):
-        return imprint(assembly, glue=glue)
+            _, origins = imprint(assembly)
+    else:
+        with thread_limit(threads):
+            _, origins = imprint(assembly, glue=glue)
+
+    names = [name for _, name, _, _ in assembly]
+    solids_by_part = {name: [] for name in names}
+    overlapping = []
+    for solid, origin in origins.items():
+        # A solid from two parts is a region the parts share. Its part gets
+        # more than one solid, its own region plus the shared one.
+        if len(origin) > 1:
+            overlapping.extend(n for n in origin if n not in overlapping)
+        for name in origin:
+            solids_by_part[name].append(solid)
+    overlapping.extend(
+        n for n in names if len(solids_by_part[n]) > 1 and n not in overlapping
+    )
+    _raise_if_overlapping(overlapping)
+    return cq.occ_impl.shapes.Compound.makeCompound(
+        [solids_by_part[name][0] for name in names]
+    )
 
 
 def define_moab_core_and_tags():
@@ -1227,20 +1320,6 @@ def mesh_to_vertices_and_triangles(
     return vertices, triangles_by_solid_by_face
 
 
-def get_ids_from_assembly(assembly: cq.assembly.Assembly):
-    ids = []
-    for obj, name, loc, _ in assembly:
-        ids.append(name)
-    return ids
-
-
-def get_ids_from_imprinted_assembly(solid_id_dict):
-    ids = []
-    for id in list(solid_id_dict.values()):
-        ids.append(id[0])
-    return ids
-
-
 def check_material_tags(material_tags, iterable_solids):
     if material_tags:
         if len(material_tags) != len(iterable_solids):
@@ -1294,14 +1373,6 @@ def _check_tag_lengths(
             "file stores it with a _comp suffix. Otherwise DAGMC misreads it "
             "and OpenMC does not find the material."
         )
-
-
-def order_material_ids_by_brep_order(original_ids, scrambled_id, material_tags):
-    material_tags_in_brep_order = []
-    for brep_id in scrambled_id:
-        id_of_solid_in_org = original_ids.index(brep_id)
-        material_tags_in_brep_order.append(material_tags[id_of_solid_in_org])
-    return material_tags_in_brep_order
 
 
 def resolve_unstructured_volumes(
@@ -1568,6 +1639,9 @@ class CadToDagmc:
         # The solids given to add_cadquery_object, before scaling, so that a
         # solid added again by a later call is caught as an overlap
         self._added_solids: set[cq.Shape] = set()
+        # One entry per add_cadquery_object call: whether the object was an
+        # assembly already imprinted with Assembly.imprint
+        self._added_imprinted: list[bool] = []
         # The cad-to-dagmc-mesher refinement report from the last export, or
         # None when no refinement ran.
         self.refinement = None
@@ -1713,8 +1787,37 @@ class CadToDagmc:
             self.material_tags = self.material_tags + material_tags
         self.parts = self.parts + scaled_iterable_solids
         self._added_solids |= added_solids
+        # TODO drop the getattr default once a CadQuery release includes
+        # CadQuery/cadquery#2142, which adds Assembly.imprinted, and
+        # pyproject.toml requires that release.
+        self._added_imprinted.append(
+            isinstance(cadquery_object, cq.assembly.Assembly)
+            and getattr(cadquery_object, "imprinted", False) is True
+        )
 
         return len(scaled_iterable_solids)
+
+    def _imprint_unless_imprinted(
+        self, imprint: Literal["partial", "full", False] | None
+    ) -> Literal["partial", "full", False] | None:
+        """Returns False, to skip imprinting, if the model is already imprinted.
+
+        That is when the model is a single assembly that Assembly.imprint had
+        imprinted when it was added, so imprinting again would only repeat
+        the work. CadQuery records this in Assembly.imprinted and sets it back
+        to False when a part is added, but not when a part is moved or
+        replaced or the assembly is solved again, so after such a change the
+        user sets it to False to have the export imprint. Objects from separate
+        add_cadquery_object calls have not been imprinted against each other,
+        so they are imprinted as usual.
+        """
+        if imprint is not False and self._added_imprinted == [True]:
+            print(
+                "Skipping imprinting, the assembly was already imprinted with "
+                "Assembly.imprint"
+            )
+            return False
+        return imprint
 
     def check_overlaps(
         self,
@@ -1850,7 +1953,10 @@ class CadToDagmc:
                 CadQuery 2.8.0 supports only partial glue; other modes raise
                 RuntimeError before imprinting multiple solids. A single solid
                 skips imprinting, but arguments are always validated. True,
-                integers, and dictionaries are not accepted.
+                integers, and dictionaries are not accepted. A model that is
+                one assembly already imprinted with Assembly.imprint
+                (Assembly.imprinted is True when it was added) skips
+                imprinting too, keeping the glue it was imprinted with.
             imprint_threads: keyword-only thread limit for imprinting: "all"
                 (default, all OCC logical processors) or a positive int.
                 Fewer threads reduce peak RAM at the cost of speed. The previous
@@ -1904,6 +2010,7 @@ class CadToDagmc:
             raise ValueError("Unstructured mesh filename must have a .vtk extension")
 
         resolved_imprint_threads = resolve_imprint(imprint, imprint_threads)
+        imprint = self._imprint_unless_imprinted(imprint)
         resolve_mesh_threads(mesh_threads)
 
         if meshing_backend is None:
@@ -1950,13 +2057,11 @@ class CadToDagmc:
                 "mesh_threads (use threads)"
             )
 
-        assembly = cq.Assembly()
-        for part in self.parts:
-            assembly.add(part)
+        assembly = _assembly_of_parts(self.parts, self.material_tags)
 
         if imprint is not False:
             print("Imprinting assembly for unstructured mesh generation")
-            imprinted_assembly, _ = imprint_assembly(
+            imprinted_assembly = imprint_assembly(
                 assembly, threads=resolved_imprint_threads, glue=imprint
             )
         else:
@@ -2137,7 +2242,10 @@ class CadToDagmc:
                 CadQuery 2.8.0 supports only partial glue; other modes raise
                 RuntimeError before imprinting multiple solids. A single solid
                 skips imprinting, but arguments are always validated. True,
-                integers, and dictionaries are not accepted.
+                integers, and dictionaries are not accepted. A model that is
+                one assembly already imprinted with Assembly.imprint
+                (Assembly.imprinted is True when it was added) skips
+                imprinting too, keeping the glue it was imprinted with.
             imprint_threads: keyword-only thread limit for imprinting: "all"
                 (default, all OCC logical processors) or a positive int.
                 Fewer threads reduce peak RAM at the cost of speed. The previous
@@ -2151,14 +2259,13 @@ class CadToDagmc:
         """
 
         resolved_imprint_threads = resolve_imprint(imprint, imprint_threads)
+        imprint = self._imprint_unless_imprinted(imprint)
 
-        assembly = cq.Assembly()
-        for part in self.parts:
-            assembly.add(part)
+        assembly = _assembly_of_parts(self.parts, self.material_tags)
 
         if imprint is not False:
             print("Imprinting assembly for mesh generation")
-            imprinted_assembly, _ = imprint_assembly(
+            imprinted_assembly = imprint_assembly(
                 assembly, threads=resolved_imprint_threads, glue=imprint
             )
         else:
@@ -2253,7 +2360,10 @@ class CadToDagmc:
                 CadQuery 2.8.0 supports only partial glue; other modes raise
                 RuntimeError before imprinting multiple solids. A single solid
                 skips imprinting, but arguments are always validated. True,
-                integers, and dictionaries are not accepted.
+                integers, and dictionaries are not accepted. A model that is
+                one assembly already imprinted with Assembly.imprint
+                (Assembly.imprinted is True when it was added) skips
+                imprinting too, keeping the glue it was imprinted with.
             imprint_threads: keyword-only thread limit for imprinting: "all"
                 (default, all OCC logical processors) or a positive int.
                 Fewer threads reduce peak RAM at the cost of speed. The previous
@@ -2328,6 +2438,7 @@ class CadToDagmc:
         """
 
         resolved_imprint_threads = resolve_imprint(imprint, imprint_threads)
+        imprint = self._imprint_unless_imprinted(imprint)
         resolve_mesh_threads(mesh_threads)
 
         # Define all acceptable kwargs
@@ -2500,16 +2611,8 @@ class CadToDagmc:
             implicit_complement_material_tag=implicit_complement_material_tag
         )
 
-        assembly = cq.Assembly()
-        for part in self.parts:
-            assembly.add(part)
-
-        original_ids = get_ids_from_assembly(assembly)
-
-        # both id lists should be the same length as each other and the same
-        # length as the self.material_tags
-        if len(original_ids) != len(self.material_tags):
-            msg = f"Number of volumes {len(original_ids)} is not equal to number of material tags {len(self.material_tags)}"
+        if len(self.parts) != len(self.material_tags):
+            msg = f"Number of volumes {len(self.parts)} is not equal to number of material tags {len(self.material_tags)}"
             raise ValueError(msg)
 
         # The gmsh backend opens a gmsh session (gmsh is a global singleton).
@@ -2524,25 +2627,17 @@ class CadToDagmc:
         try:
             # Use gmsh
             if meshing_backend == "gmsh":
-                # If assembly is not to be imprinted, pass through the assembly as-is
+                assembly = _assembly_of_parts(self.parts, self.material_tags)
+
+                # Imprinting keeps the solids in the order of self.parts, so
+                # the material tags need no reordering either way.
+                material_tags_in_brep_order = self.material_tags
                 if imprint is not False:
                     print("Imprinting assembly for mesh generation")
-                    imprinted_assembly, imprinted_solids_with_org_id = (
-                        imprint_assembly(
-                            assembly, threads=resolved_imprint_threads, glue=imprint
-                        )
+                    imprinted_assembly = imprint_assembly(
+                        assembly, threads=resolved_imprint_threads, glue=imprint
                     )
-
-                    scrambled_ids = get_ids_from_imprinted_assembly(
-                        imprinted_solids_with_org_id
-                    )
-
-                    material_tags_in_brep_order = order_material_ids_by_brep_order(
-                        original_ids, scrambled_ids, self.material_tags
-                    )
-
                 else:
-                    material_tags_in_brep_order = self.material_tags
                     imprinted_assembly = assembly
 
                 check_material_tags(material_tags_in_brep_order, self.parts)
