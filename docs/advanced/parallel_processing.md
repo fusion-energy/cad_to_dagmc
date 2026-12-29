@@ -6,7 +6,7 @@ grows with its thread count. Each step has its own limit:
 | Step | Argument | Default |
 |------|----------|---------|
 | Imprinting (OpenCASCADE) | `imprint_threads` | `"all"`: every logical processor |
-| Meshing with cad-to-dagmc-mesher | `mesh_threads` | `"all"`: every logical processor, unless `RAYON_NUM_THREADS` is set |
+| Meshing with transport-mesher | `mesh_threads` | `"all"`: every logical processor, unless `RAYON_NUM_THREADS` is set |
 | Meshing with Gmsh | `threads` | `0`: every logical processor, unless `OMP_NUM_THREADS` is set |
 
 All three are arguments of `export_dagmc_h5m_file` and
@@ -29,7 +29,7 @@ model = CadToDagmc()
 model.add_cadquery_object(box, material_tags=["steel"])
 model.add_cadquery_object(lid, material_tags=["copper"])
 
-# cad-to-dagmc-mesher backend, the default
+# transport-mesher backend, the default
 model.export_dagmc_h5m_file(
     filename="dagmc.h5m",
     imprint_threads=4,
@@ -64,9 +64,9 @@ logical processor, even if you limited the pool earlier with `setThreads`. The
 previous pool size is restored after the imprint, including when it raises.
 [Imprinting](imprinting.md) covers the imprint itself.
 
-## Limiting cad-to-dagmc-mesher Meshing Threads
+## Limiting transport-mesher Meshing Threads
 
-After the imprint, the cad-to-dagmc-mesher backend meshes in parallel: the
+After the imprint, the transport-mesher backend meshes in parallel: the
 surface triangulation, the edge discretisation, merging and repair, the mesh
 checks and any tetrahedral meshing. `mesh_threads` runs all of that on a pool
 of the given size. It takes `"all"` (the default) or a positive int, and the
@@ -110,5 +110,5 @@ controls. `OMP_NUM_THREADS` does not change this pool.
 ## See Also
 
 - [Imprinting](imprinting.md): what the imprint does and how to configure it
-- [cad-to-dagmc-mesher Backend](../meshing/cad_to_dagmc_mesher_backend.md): the mesher's other arguments
+- [transport-mesher Backend](../meshing/transport_mesher_backend.md): the mesher's other arguments
 - [Gmsh Backend](../meshing/gmsh_backend.md): the other Gmsh arguments

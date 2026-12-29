@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Rebuild the cad-to-dagmc-mesher comparison figure and benchmark data.
+"""Rebuild the transport-mesher comparison figure and benchmark data.
 
 The geometry is the ``PartiallyEmbeddedSphere`` benchmark from
 https://github.com/fusion-energy/model_benchmark_zoo (30 cm box, 10 cm sphere,
@@ -7,7 +7,7 @@ https://github.com/fusion-energy/model_benchmark_zoo (30 cm box, 10 cm sphere,
 figure generator has no runtime dependency on model_benchmark_zoo.
 
 The script creates uniformly sized Gmsh meshes, one curvature-adaptive
-cad-to-dagmc-mesher mesh, runs each mesh with the same fixed-source OpenMC
+transport-mesher mesh, runs each mesh with the same fixed-source OpenMC
 problem, reads timing from each statepoint with the OpenMC Python API, counts
 unique triangles with dagmc_h5m_file_inspector, and writes a three-panel PNG.
 
@@ -73,11 +73,11 @@ def cad_model() -> CadToDagmc:
 def create_meshes(work_dir: Path, force: bool) -> tuple[Path, list[tuple[float, Path]]]:
     """Create the adaptive reference mesh and uniformly sized Gmsh sweep."""
     work_dir.mkdir(parents=True, exist_ok=True)
-    mesher_file = work_dir / "cad_to_dagmc_mesher.h5m"
+    mesher_file = work_dir / "transport_mesher.h5m"
     if force or not mesher_file.exists():
         cad_model().export_dagmc_h5m_file(
             filename=str(mesher_file),
-            meshing_backend="cad-to-dagmc-mesher",
+            meshing_backend="transport-mesher",
             tolerance=MESHER_TOLERANCE,
             angular_tolerance=MESHER_ANGULAR_TOLERANCE,
         )
@@ -248,7 +248,7 @@ def benchmark(
         rows.append(
             {
                 "label": label,
-                "backend": "gmsh" if size is not None else "cad-to-dagmc-mesher",
+                "backend": "gmsh" if size is not None else "transport-mesher",
                 "mesh_size_cm": "" if size is None else f"{size:g}",
                 "triangles": str(count),
                 "box_volume_accuracy_percent": f'{accuracy["box"]:.6f}',
@@ -413,7 +413,7 @@ def main() -> None:
         raise FileNotFoundError(f"Cross-sections file not found: {args.cross_sections}")
 
     mesher_file, gmsh_meshes = create_meshes(args.work_dir, args.force_mesh)
-    all_meshes = [("cad_to_dagmc_mesher", None, mesher_file)] + [
+    all_meshes = [("transport_mesher", None, mesher_file)] + [
         (f"gmsh_{size:g}", size, filename) for size, filename in gmsh_meshes
     ]
     rows = benchmark(

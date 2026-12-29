@@ -23,7 +23,7 @@ from OCP.TopoDS import TopoDS_Iterator
 
 from cad_to_dagmc import __version__
 
-# cad-to-dagmc-mesher surface tolerances when the caller sets none: the chordal
+# transport-mesher surface tolerances when the caller sets none: the chordal
 # deflection in cm (after scale_factor) and the angular deflection in
 # radians. On large imported B-spline models they kept the worst solid's volume
 # within 0.2% and lost no particles, while an angular tolerance of 0.5 let a
@@ -50,17 +50,17 @@ class PyMoabNotFoundError(ImportError):
         super().__init__(message)
 
 
-class CadToDagmcMesherNotFoundError(ImportError):
-    """Raised when cad-to-dagmc-mesher is not installed but its backend is requested."""
+class TransportMesherNotFoundError(ImportError):
+    """Raised when transport-mesher is not installed but its backend is requested."""
 
     def __init__(self, message=None):
         if message is None:
             message = (
-                "cad-to-dagmc-mesher is not installed. It is not available on "
+                "transport-mesher is not installed. It is not available on "
                 "conda-forge so it cannot be included as a dependency of the "
                 "cad-to-dagmc conda package.\n\n"
                 "Install it with pip, which works alongside a conda installation:\n"
-                "  pip install cad-to-dagmc-mesher\n\n"
+                "  pip install transport-mesher\n\n"
                 "Alternatively, use the gmsh meshing backend, which is always "
                 "available:\n"
                 "  export_dagmc_h5m_file(..., meshing_backend='gmsh')"
@@ -68,9 +68,15 @@ class CadToDagmcMesherNotFoundError(ImportError):
         super().__init__(message)
 
 
-def _cad_to_dagmc_mesher_is_available() -> bool:
-    """Return True when the cad-to-dagmc-mesher package can be imported."""
-    return importlib.util.find_spec("cad_to_dagmc_mesher") is not None
+# The names of the class and of the backend when the package was
+# cad-to-dagmc-mesher, which scripts may still use.
+CadToDagmcMesherNotFoundError = TransportMesherNotFoundError
+_RENAMED_BACKENDS = {"cad-to-dagmc-mesher": "transport-mesher"}
+
+
+def _transport_mesher_is_available() -> bool:
+    """Return True when the transport-mesher package can be imported."""
+    return importlib.util.find_spec("transport_mesher") is not None
 
 
 def write_vtk(filename, vertices, tetrahedra):
@@ -114,7 +120,7 @@ def write_vtk(filename, vertices, tetrahedra):
 def combine_tet_meshes(tet_data):
     """Combine per-solid tetrahedral meshes into a single mesh.
 
-    ``cad_to_dagmc_mesher.cad.mesh_assembly`` returns a ``tet_data`` dict
+    ``transport_mesher.cad.mesh_assembly`` returns a ``tet_data`` dict
     mapping ``solid_id`` to ``{"vertices": (n, 3) array, "tetrahedra":
     (m, 4) array, ...}`` where each solid's tetrahedra index into that
     solid's own vertex list. To write a single unstructured grid the vertex
@@ -191,7 +197,7 @@ def resolve_imprint(
 
 
 def resolve_mesh_threads(mesh_threads: int | Literal["all"] = "all") -> None:
-    """Validate the cad-to-dagmc-mesher meshing thread count.
+    """Validate the transport-mesher meshing thread count.
 
     It is passed to the mesher as given, so this only raises for a value that
     is neither ``"all"`` nor a positive int, before any work is done.
@@ -217,7 +223,7 @@ def _resolve_threads(value, name: str) -> int:
 
 
 def _resolve_glue(glue: str | None) -> str | None:
-    """Validate the glue mode, matching cad-to-dagmc-mesher."""
+    """Validate the glue mode, matching transport-mesher."""
     if glue not in ("partial", "full", None):
         raise ValueError(
             f"imprint must be 'partial', 'full' or None, got {glue!r}"
@@ -1568,7 +1574,7 @@ class CadToDagmc:
         # The solids given to add_cadquery_object, before scaling, so that a
         # solid added again by a later call is caught as an overlap
         self._added_solids: set[cq.Shape] = set()
-        # The cad-to-dagmc-mesher refinement report from the last export, or
+        # The transport-mesher refinement report from the last export, or
         # None when no refinement ran.
         self.refinement = None
 
@@ -1733,7 +1739,7 @@ class CadToDagmc:
         can take hours; the overlap checks exporting does run cost nothing but
         do not see every overlap (two intersecting spheres, for instance).
 
-        Needs cad-to-dagmc-mesher.
+        Needs transport-mesher.
 
         Args:
             scale_factor: the scale_factor you will export with, so the volumes
@@ -1754,9 +1760,9 @@ class CadToDagmc:
             overlaps; ``print(report)`` gives the details and what to do.
         """
         try:
-            from cad_to_dagmc_mesher.cad import check_cad_overlaps
+            from transport_mesher.cad import check_cad_overlaps
         except ImportError as e:
-            raise CadToDagmcMesherNotFoundError() from e
+            raise TransportMesherNotFoundError() from e
 
         # Named as the report should read, so the progress lines printed as it
         # runs and the report it returns both say 'steel (solid 0)'.
@@ -1809,11 +1815,11 @@ class CadToDagmc:
         library="moab").
 
         The mesh can be produced either with gmsh or with the
-        cad-to-dagmc-mesher backend. The gmsh backend uses the min/max mesh
-        size and set_size arguments, while the cad-to-dagmc-mesher backend
+        transport-mesher backend. The gmsh backend uses the min/max mesh
+        size and set_size arguments, while the transport-mesher backend
         uses target_edge_length (and optionally tet_volumes) to control the
         tetrahedra. gmsh is used unless meshing_backend or one of the
-        cad-to-dagmc-mesher specific arguments is provided.
+        transport-mesher specific arguments is provided.
 
         Parameters:
         -----------
@@ -1856,7 +1862,7 @@ class CadToDagmc:
                 Fewer threads reduce peak RAM at the cost of speed. The previous
                 OCC pool is restored before meshing, including after errors.
                 Validated even when imprint=False; independent of Gmsh threads.
-            mesh_threads: keyword-only thread count for the cad-to-dagmc-mesher
+            mesh_threads: keyword-only thread count for the transport-mesher
                 meshing that follows the imprint: "all" (default) or a positive
                 int. Fewer threads reduce peak RAM at the cost of speed, and
                 give the same mesh. Validated with any backend; the gmsh
@@ -1870,17 +1876,17 @@ class CadToDagmc:
             threads: the number of threads for Gmsh to use. 0 uses all
                 available cores (default), 1 uses a single thread.
             meshing_backend: the backend used to generate the tetrahedra, either
-                "gmsh" or "cad-to-dagmc-mesher". If not set, the backend is
-                auto-selected: "cad-to-dagmc-mesher" when target_edge_length or
+                "gmsh" or "transport-mesher". If not set, the backend is
+                auto-selected: "transport-mesher" when target_edge_length or
                 tet_volumes is provided, otherwise "gmsh".
             target_edge_length: the target tetrahedron edge length used by the
-                cad-to-dagmc-mesher backend. Required when meshing_backend is
-                "cad-to-dagmc-mesher".
+                transport-mesher backend. Required when meshing_backend is
+                "transport-mesher".
             tet_volumes: an iterable of material tag names identifying which
                 volumes to fill with tetrahedra when using the
-                cad-to-dagmc-mesher backend. Defaults to all volumes.
+                transport-mesher backend. Defaults to all volumes.
             tolerance: linear deflection tolerance for the surface mesh, used by
-                the cad-to-dagmc-mesher backend. This is in the units of the
+                the transport-mesher backend. This is in the units of the
                 SCALED geometry, since scale_factor is applied before meshing,
                 so scale it alongside scale_factor. The 0.5 default is a 5 mm
                 deflection when the scaled geometry is in cm. A small tolerance
@@ -1888,7 +1894,7 @@ class CadToDagmc:
                 memory. The same applies to min_mesh_size/max_mesh_size/set_size
                 for the gmsh backend.
             angular_tolerance: angular deflection tolerance for the surface mesh,
-                used by the cad-to-dagmc-mesher backend. An angle, so unaffected
+                used by the transport-mesher backend. An angle, so unaffected
                 by scale_factor.
 
 
@@ -1906,22 +1912,23 @@ class CadToDagmc:
         resolved_imprint_threads = resolve_imprint(imprint, imprint_threads)
         resolve_mesh_threads(mesh_threads)
 
+        meshing_backend = _RENAMED_BACKENDS.get(meshing_backend, meshing_backend)
         if meshing_backend is None:
             # Auto-select the backend: the tet arguments are specific to
-            # cad-to-dagmc-mesher, everything else defaults to gmsh.
+            # transport-mesher, everything else defaults to gmsh.
             if target_edge_length is not None or tet_volumes is not None:
-                meshing_backend = "cad-to-dagmc-mesher"
+                meshing_backend = "transport-mesher"
             else:
                 meshing_backend = "gmsh"
         print(f"Using meshing backend: {meshing_backend}")
 
-        if meshing_backend not in ("gmsh", "cad-to-dagmc-mesher"):
+        if meshing_backend not in ("gmsh", "transport-mesher"):
             raise ValueError(
                 f'meshing_backend "{meshing_backend}" not supported. '
-                'Available options are "gmsh" or "cad-to-dagmc-mesher"'
+                'Available options are "gmsh" or "transport-mesher"'
             )
 
-        if meshing_backend == "cad-to-dagmc-mesher":
+        if meshing_backend == "transport-mesher":
             unused_params = []
             if mesh_algorithm_3d != 1:
                 unused_params.append("mesh_algorithm_3d")
@@ -1930,7 +1937,7 @@ class CadToDagmc:
             if unused_params:
                 warnings.warn(
                     "The following parameters are ignored when using "
-                    f"cad-to-dagmc-mesher backend: {', '.join(unused_params)}"
+                    f"transport-mesher backend: {', '.join(unused_params)}"
                 )
             return self._export_unstructured_mesh_file_with_mesher(
                 filename=filename,
@@ -2035,16 +2042,16 @@ class CadToDagmc:
         mesh_threads: int | Literal["all"] = "all",
         scale_factor: float = 1.0,
     ) -> str:
-        """Write an unstructured .vtk volume mesh using cad-to-dagmc-mesher.
+        """Write an unstructured .vtk volume mesh using transport-mesher.
 
-        Meshes the assembly with cad-to-dagmc-mesher, combines the per-solid
+        Meshes the assembly with transport-mesher, combines the per-solid
         tetrahedra into a single mesh, and writes it as a legacy VTK file
         readable by openmc.UnstructuredMesh(filename, library="moab").
         """
         if target_edge_length is None:
             raise ValueError(
                 "target_edge_length is required when meshing_backend is "
-                '"cad-to-dagmc-mesher"'
+                '"transport-mesher"'
             )
 
         assembly = _build_assembly(
@@ -2058,7 +2065,7 @@ class CadToDagmc:
         else:
             tet_volumes = list(tet_volumes)
 
-        _, _, _, tet_data = _mesh_with_cad_to_dagmc_mesher(
+        _, _, _, tet_data = _mesh_with_transport_mesher(
             assembly=assembly,
             material_tags=self.material_tags,
             tolerance=tolerance,
@@ -2072,7 +2079,7 @@ class CadToDagmc:
 
         if not tet_data:
             raise ValueError(
-                "cad-to-dagmc-mesher produced no tetrahedra. Check that "
+                "transport-mesher produced no tetrahedra. Check that "
                 "tet_volumes contains valid material tags and that "
                 "target_edge_length is set."
             )
@@ -2236,12 +2243,12 @@ class CadToDagmc:
             scale_factor: a scaling factor to apply to the geometry. All the
                 linear mesh sizing arguments (min_mesh_size, max_mesh_size and
                 set_size for gmsh, tolerance and target_edge_length for
-                cad-to-dagmc-mesher) are in the units of
+                transport-mesher) are in the units of
                 the SCALED geometry, so the same number means the same thing on
                 the output mesh whichever backend is used. For example with
                 scale_factor=100 (m to cm) a tolerance of 0.5 is a 5 mm
                 deflection. Note this means the defaults get finer, relative to
-                the geometry, as scale_factor grows: the cad-to-dagmc-mesher
+                the geometry, as scale_factor grows: the transport-mesher
                 tolerance default of 0.5 is a 5 mm deflection on geometry
                 scaled to cm, whatever the scale_factor. A small tolerance on a
                 large model can produce a very fine mesh and exhaust memory, so
@@ -2259,7 +2266,7 @@ class CadToDagmc:
                 Fewer threads reduce peak RAM at the cost of speed. The previous
                 OCC pool is restored before meshing, including after errors.
                 Validated even when imprint=False; independent of Gmsh threads.
-            mesh_threads: keyword-only thread count for the cad-to-dagmc-mesher
+            mesh_threads: keyword-only thread count for the transport-mesher
                 meshing that follows the imprint: "all" (default) or a positive
                 int. Fewer threads reduce peak RAM at the cost of speed, and
                 give the same mesh. Validated with any backend; the gmsh
@@ -2270,12 +2277,12 @@ class CadToDagmc:
                 Backend selection:
 
                 - meshing_backend (str, optional): explicitly specify 'gmsh' or
-                  'cad-to-dagmc-mesher'. If not provided, backend is
-                  auto-selected based on other arguments: cad-to-dagmc-mesher
-                  arguments select 'cad-to-dagmc-mesher', gmsh-specific
-                  arguments select 'gmsh'. Defaults to 'cad-to-dagmc-mesher' if
+                  'transport-mesher'. If not provided, backend is
+                  auto-selected based on other arguments: transport-mesher
+                  arguments select 'transport-mesher', gmsh-specific
+                  arguments select 'gmsh'. Defaults to 'transport-mesher' if
                   no backend-specific arguments are given, falling back to
-                  'gmsh' when cad-to-dagmc-mesher is not installed.
+                  'gmsh' when transport-mesher is not installed.
                 - h5m_backend (str, optional): 'pymoab' or 'h5py' for writing h5m files.
                   Defaults to 'h5py'.
 
@@ -2302,7 +2309,7 @@ class CadToDagmc:
                 - threads (int): number of threads for Gmsh to use. 0 uses all
                   available cores (default), 1 uses a single thread.
 
-                For cad-to-dagmc-mesher backend:
+                For transport-mesher backend:
 
                 - tolerance (float): surface meshing tolerance in cm, after
                   scale_factor (default: 0.5, a 5 mm deflection).
@@ -2343,8 +2350,8 @@ class CadToDagmc:
             "unstructured_volumes",
             "threads",
         }
-        cad_to_dagmc_mesher_keys = {"tolerance", "angular_tolerance", "tet_volumes", "target_edge_length"}
-        all_acceptable_keys = gmsh_keys | cad_to_dagmc_mesher_keys | {"meshing_backend", "h5m_backend"}
+        transport_mesher_keys = {"tolerance", "angular_tolerance", "tet_volumes", "target_edge_length"}
+        all_acceptable_keys = gmsh_keys | transport_mesher_keys | {"meshing_backend", "h5m_backend"}
 
         # A report from an earlier export must not outlive it.
         self.refinement = None
@@ -2359,6 +2366,7 @@ class CadToDagmc:
 
         # Handle meshing_backend - either from kwargs or auto-detect
         meshing_backend = kwargs.pop("meshing_backend", None)
+        meshing_backend = _RENAMED_BACKENDS.get(meshing_backend, meshing_backend)
 
         # Handle h5m_backend - pymoab or h5py
         h5m_backend = kwargs.pop("h5m_backend", "h5py")
@@ -2366,49 +2374,49 @@ class CadToDagmc:
         if meshing_backend is None:
             # Auto-select meshing_backend based on kwargs.
             # umesh_filename is accepted by both the gmsh and the
-            # cad-to-dagmc-mesher backends, so it is not gmsh specific, but it
+            # transport-mesher backends, so it is not gmsh specific, but it
             # is still part of gmsh_keys because it selects gmsh when nothing
             # else narrows the choice.
             gmsh_only_keys = gmsh_keys - {"umesh_filename"}
             has_gmsh = any(key in kwargs for key in gmsh_keys)
-            has_mesher = any(key in kwargs for key in cad_to_dagmc_mesher_keys)
+            has_mesher = any(key in kwargs for key in transport_mesher_keys)
             if has_mesher:
                 provided_gmsh = [key for key in sorted(gmsh_only_keys) if key in kwargs]
                 if provided_gmsh:
                     provided_mesher = [
-                        key for key in sorted(cad_to_dagmc_mesher_keys) if key in kwargs
+                        key for key in sorted(transport_mesher_keys) if key in kwargs
                     ]
                     raise ValueError(
-                        "Ambiguous backend: both cad-to-dagmc-mesher and GMSH-specific arguments provided.\n"
-                        f"cad-to-dagmc-mesher-specific arguments: {sorted(cad_to_dagmc_mesher_keys)}\n"
+                        "Ambiguous backend: both transport-mesher and GMSH-specific arguments provided.\n"
+                        f"transport-mesher-specific arguments: {sorted(transport_mesher_keys)}\n"
                         f"GMSH-specific arguments: {sorted(gmsh_only_keys)}\n"
-                        f"Provided cad-to-dagmc-mesher arguments: {provided_mesher}\n"
+                        f"Provided transport-mesher arguments: {provided_mesher}\n"
                         f"Provided GMSH arguments: {provided_gmsh}\n"
                         "Please provide only one backend's arguments."
                     )
-                if not _cad_to_dagmc_mesher_is_available():
+                if not _transport_mesher_is_available():
                     provided_mesher = [
-                        key for key in sorted(cad_to_dagmc_mesher_keys) if key in kwargs
+                        key for key in sorted(transport_mesher_keys) if key in kwargs
                     ]
-                    raise CadToDagmcMesherNotFoundError(
+                    raise TransportMesherNotFoundError(
                         f"The arguments {provided_mesher} select the "
-                        "cad-to-dagmc-mesher meshing backend, but "
-                        "cad-to-dagmc-mesher is not installed. It is not available "
+                        "transport-mesher meshing backend, but "
+                        "transport-mesher is not installed. It is not available "
                         "on conda-forge so it has to be installed separately.\n\n"
                         "Either install it:\n"
-                        "  pip install cad-to-dagmc-mesher\n\n"
+                        "  pip install transport-mesher\n\n"
                         "or use the gmsh backend, which sizes the mesh with its own "
                         "arguments such as min_mesh_size and max_mesh_size:\n"
                         "  export_dagmc_h5m_file(..., meshing_backend='gmsh', "
                         "max_mesh_size=...)"
                     )
-                meshing_backend = "cad-to-dagmc-mesher"
+                meshing_backend = "transport-mesher"
             elif has_gmsh:
                 meshing_backend = "gmsh"
-            elif _cad_to_dagmc_mesher_is_available():
-                meshing_backend = "cad-to-dagmc-mesher"  # default
+            elif _transport_mesher_is_available():
+                meshing_backend = "transport-mesher"  # default
             else:
-                # cad-to-dagmc-mesher is a dependency of the pip package but is
+                # transport-mesher is a dependency of the pip package but is
                 # not on conda-forge, so a conda installation can be without it.
                 # A call that names no backend at all has expressed no
                 # preference, so fall back to gmsh, which is always present,
@@ -2416,23 +2424,23 @@ class CadToDagmc:
                 # so the remedy is to hand, since pip installing the mesher
                 # works alongside a conda installation.
                 warnings.warn(
-                    "No meshing backend was given so the cad-to-dagmc-mesher "
-                    "backend would be used, but cad-to-dagmc-mesher is not "
+                    "No meshing backend was given so the transport-mesher "
+                    "backend would be used, but transport-mesher is not "
                     "installed. Falling back to the gmsh backend. "
-                    "cad-to-dagmc-mesher is not available on conda-forge, "
+                    "transport-mesher is not available on conda-forge, "
                     "install it with pip, which works alongside a conda "
                     "installation:\n"
-                    "  pip install cad-to-dagmc-mesher\n\n"
+                    "  pip install transport-mesher\n\n"
                     "Pass meshing_backend='gmsh' to select the gmsh "
                     "backend explicitly and silence this warning."
                 )
                 meshing_backend = "gmsh"
 
         # Validate meshing backend
-        if meshing_backend not in ["gmsh", "cad-to-dagmc-mesher"]:
+        if meshing_backend not in ["gmsh", "transport-mesher"]:
             raise ValueError(
                 f'meshing_backend "{meshing_backend}" not supported. '
-                'Available options are "gmsh" or "cad-to-dagmc-mesher"'
+                'Available options are "gmsh" or "transport-mesher"'
             )
 
         print(f"Using meshing backend: {meshing_backend}")
@@ -2466,7 +2474,7 @@ class CadToDagmc:
             umesh_filename = kwargs.get("umesh_filename", "umesh.vtk")
             threads = kwargs.get("threads", 0)
 
-            # Warn about unused cad-to-dagmc-mesher parameters
+            # Warn about unused transport-mesher parameters
             non_gmsh_params = [
                 "tolerance",
                 "angular_tolerance",
@@ -2482,7 +2490,7 @@ class CadToDagmc:
                     f"{', '.join(unused_params)}"
                 )
 
-        elif meshing_backend == "cad-to-dagmc-mesher":
+        elif meshing_backend == "transport-mesher":
             tolerance = kwargs.get("tolerance", DEFAULT_TOLERANCE)
             angular_tolerance = kwargs.get("angular_tolerance", DEFAULT_ANGULAR_TOLERANCE)
             unused_params = [
@@ -2493,7 +2501,7 @@ class CadToDagmc:
             if unused_params:
                 warnings.warn(
                     "The following parameters are ignored when using "
-                    f"cad-to-dagmc-mesher backend: {', '.join(unused_params)}"
+                    f"transport-mesher backend: {', '.join(unused_params)}"
                 )
 
         _check_tag_lengths(
@@ -2579,7 +2587,7 @@ class CadToDagmc:
                     dims_and_vol_ids=volumes
                 )
 
-            elif meshing_backend == "cad-to-dagmc-mesher":
+            elif meshing_backend == "transport-mesher":
                 tet_volumes_arg = kwargs.get("tet_volumes", kwargs.get("unstructured_volumes"))
                 target_edge_length = kwargs.get("target_edge_length")
                 umesh_filename = kwargs.get("umesh_filename", umesh_filename)
@@ -2597,7 +2605,7 @@ class CadToDagmc:
                 if wants_umesh and not (tet_volumes_arg and target_edge_length):
                     raise ValueError(
                         "Writing an unstructured volume mesh with the "
-                        "cad-to-dagmc-mesher backend requires BOTH tet_volumes "
+                        "transport-mesher backend requires BOTH tet_volumes "
                         "(material tag names) and target_edge_length. Got "
                         f"tet_volumes={tet_volumes_arg!r}, "
                         f"target_edge_length={target_edge_length!r}."
@@ -2611,7 +2619,7 @@ class CadToDagmc:
                 )
 
                 vertices, triangles_by_solid_by_face, material_tags_in_brep_order, tet_data = (
-                    _mesh_with_cad_to_dagmc_mesher(
+                    _mesh_with_transport_mesher(
                         assembly=mesher_assembly,
                         material_tags=self.material_tags,
                         tolerance=tolerance,
@@ -2628,7 +2636,7 @@ class CadToDagmc:
             else:
                 raise ValueError(
                     f'meshing_backend {meshing_backend} not supported. '
-                    'Available options are "gmsh" or "cad-to-dagmc-mesher"'
+                    'Available options are "gmsh" or "transport-mesher"'
                 )
 
             dagmc_filename = vertices_to_h5m(
@@ -2667,17 +2675,17 @@ class CadToDagmc:
 
                 return dagmc_filename, umesh_filename
 
-            # The cad-to-dagmc-mesher backend produces the tetrahedra itself
+            # The transport-mesher backend produces the tetrahedra itself
             # (when tet_volumes + target_edge_length are given). Combine the
             # per-solid tet meshes and write a .vtk unstructured volume mesh
             # without going through gmsh. Keying on the user's request (both
             # tet args, guaranteed present together by the check above) rather
             # than on tet_data means a mesher that unexpectedly yields no tets
             # raises here instead of silently returning a bare string.
-            if meshing_backend == "cad-to-dagmc-mesher" and tet_volumes_arg and target_edge_length:
+            if meshing_backend == "transport-mesher" and tet_volumes_arg and target_edge_length:
                 if not tet_data:
                     raise ValueError(
-                        "cad-to-dagmc-mesher produced no tetrahedra despite "
+                        "transport-mesher produced no tetrahedra despite "
                         f"tet_volumes={tet_volumes_arg!r} and "
                         f"target_edge_length={target_edge_length!r}. Check that "
                         "tet_volumes contains valid material tags."
@@ -2736,7 +2744,7 @@ def _build_assembly(parts, scale_factor: float = 1.0, names=None):
     stay shared, and the original parts in self.parts are left untouched so
     repeated exports stay consistent.
 
-    names, when given, labels each child. cad-to-dagmc-mesher's SolidConfig
+    names, when given, labels each child. transport-mesher's SolidConfig
     addresses solids by assembly child name, so naming them is what lets us ask
     for per-solid meshing rather than the positional material_tags API.
     """
@@ -2763,12 +2771,12 @@ def _solid_names(material_tags) -> list[str]:
     return [f"{tag}#{i}" for i, tag in enumerate(material_tags)]
 
 
-def _mesh_with_cad_to_dagmc_mesher(
+def _mesh_with_transport_mesher(
     assembly, material_tags, tolerance, angular_tolerance,
     tet_volumes, target_edge_length, imprint, imprint_threads="all",
     report=None, mesh_threads="all",
 ):
-    """Mesh using cad-to-dagmc-mesher and return vertices_to_h5m-compatible output.
+    """Mesh using transport-mesher and return vertices_to_h5m-compatible output.
 
     Returns ``(vertices, triangles_by_solid_by_face, material_tags,
     tet_data)`` where ``tet_data`` is the per-solid tetrahedral mesh dict
@@ -2780,13 +2788,13 @@ def _mesh_with_cad_to_dagmc_mesher(
     mesher's auto-refine report.
     """
     try:
-        from cad_to_dagmc_mesher.cad import (
+        from transport_mesher.cad import (
             OverlappingSolidsError,
             SolidConfig,
             mesh_assembly,
         )
     except ImportError as e:
-        raise CadToDagmcMesherNotFoundError() from e
+        raise TransportMesherNotFoundError() from e
 
     # Address solids individually rather than through the positional
     # material_tags API. Two reasons:
@@ -2823,9 +2831,9 @@ def _mesh_with_cad_to_dagmc_mesher(
     if mesh_threads != "all":
         if "mesh_threads" not in inspect.signature(mesh_assembly).parameters:
             raise RuntimeError(
-                "The installed cad-to-dagmc-mesher cannot limit its meshing "
+                "The installed transport-mesher cannot limit its meshing "
                 f"threads, so mesh_threads={mesh_threads!r} cannot be honoured. "
-                "Leave mesh_threads='all', or upgrade cad-to-dagmc-mesher to a "
+                "Leave mesh_threads='all', or upgrade transport-mesher to a "
                 "version that takes mesh_threads."
             )
         threads["mesh_threads"] = mesh_threads

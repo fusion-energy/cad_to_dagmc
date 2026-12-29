@@ -31,19 +31,19 @@ EXPORT_METHODS = (
 # Public method, backend options, and every expected output for each route.
 IMPRINT_PATHS = {
     "h5m_gmsh": (EXPORT_METHODS[0], {"meshing_backend": "gmsh"}, ("dagmc.h5m",)),
-    "h5m_mesher": (EXPORT_METHODS[0], {"meshing_backend": "cad-to-dagmc-mesher"}, ("dagmc.h5m",)),
+    "h5m_mesher": (EXPORT_METHODS[0], {"meshing_backend": "transport-mesher"}, ("dagmc.h5m",)),
     "h5m_umesh_gmsh": (
         EXPORT_METHODS[0], {"meshing_backend": "gmsh", "unstructured_volumes": ["mat1"]},
         ("dagmc.h5m", "umesh.vtk"),
     ),
     "h5m_umesh_mesher": (
-        EXPORT_METHODS[0], {"meshing_backend": "cad-to-dagmc-mesher", "tet_volumes": ["mat1"],
+        EXPORT_METHODS[0], {"meshing_backend": "transport-mesher", "tet_volumes": ["mat1"],
                             "target_edge_length": 3.0}, ("dagmc.h5m", "umesh.vtk"),
     ),
     "msh": (EXPORT_METHODS[1], {}, ("mesh.msh",)),
     "umesh_gmsh": (EXPORT_METHODS[2], {"meshing_backend": "gmsh"}, ("umesh.vtk",)),
     "umesh_mesher": (
-        EXPORT_METHODS[2], {"meshing_backend": "cad-to-dagmc-mesher", "target_edge_length": 3.0},
+        EXPORT_METHODS[2], {"meshing_backend": "transport-mesher", "target_edge_length": 3.0},
         ("umesh.vtk",),
     ),
 }
@@ -69,8 +69,8 @@ def _model(single_solid=False):
 
 def _export(path, model, tmp_path, imprint="partial", *, imprint_threads="all"):
     method, options, outputs = IMPRINT_PATHS[path]
-    if options.get("meshing_backend") == "cad-to-dagmc-mesher":
-        pytest.importorskip("cad_to_dagmc_mesher")
+    if options.get("meshing_backend") == "transport-mesher":
+        pytest.importorskip("transport_mesher")
     options = dict(options)
     if len(outputs) == 2:
         options["umesh_filename"] = str(tmp_path / outputs[1])
@@ -168,8 +168,8 @@ def test_thread_count_does_not_change_topology():
 @pytest.mark.parametrize("path", IMPRINT_PATHS)
 @pytest.mark.parametrize("requested", [1, 3])
 def test_every_path_limits_imprint_but_not_meshing(tmp_path, monkeypatch, imprint_calls, path, requested):
-    if IMPRINT_PATHS[path][1].get("meshing_backend") == "cad-to-dagmc-mesher":
-        boundary = pytest.importorskip("cad_to_dagmc_mesher.cad._assembly")
+    if IMPRINT_PATHS[path][1].get("meshing_backend") == "transport-mesher":
+        boundary = pytest.importorskip("transport_mesher.cad._assembly")
         name = "_imprint_assembly"
     else:
         from cad_to_dagmc import core as boundary
@@ -226,7 +226,7 @@ def test_imprint_failure_restores_pool_and_backend_state(tmp_path, monkeypatch, 
 @pytest.fixture
 def no_export_side_effects(monkeypatch):
     guard = Mock(side_effect=AssertionError("geometry or meshing ran before validation"))
-    for name in ("get_ids_from_assembly", "imprint_assembly", "init_gmsh", "_mesh_with_cad_to_dagmc_mesher"):
+    for name in ("get_ids_from_assembly", "imprint_assembly", "init_gmsh", "_mesh_with_transport_mesher"):
         monkeypatch.setattr(f"cad_to_dagmc.core.{name}", guard)
     monkeypatch.setattr(CadToDagmc, "_export_unstructured_mesh_file_with_mesher", guard)
     return guard

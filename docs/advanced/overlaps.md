@@ -8,7 +8,7 @@ material, and particles can be lost.
 
 ## What exporting checks
 
-With the cad-to-dagmc-mesher backend (the default for
+With the transport-mesher backend (the default for
 `export_dagmc_h5m_file()`), exporting runs the overlap checks that cost nothing
 and refuses two kinds of overlap with a `ValueError` that names the solids:
 
@@ -39,8 +39,8 @@ and export with `imprint=False`.
 `check_overlaps` intersects every pair of solids whose bounding boxes overlap,
 exactly, and reports what each pair shares: how much, where, and whether it is
 a thin layer along a contact surface. Exporting does not run it, because on a
-large model it can take hours. It needs cad-to-dagmc-mesher, whichever meshing
-backend you export with, and raises `CadToDagmcMesherNotFoundError` without it.
+large model it can take hours. It needs transport-mesher, whichever meshing
+backend you export with, and raises `TransportMesherNotFoundError` without it.
 
 Run it yourself on CAD you have not checked, with the `scale_factor` you will
 export with:

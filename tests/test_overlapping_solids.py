@@ -22,7 +22,7 @@ import pytest
 
 from cad_to_dagmc import CadToDagmc
 
-pytest.importorskip("cad_to_dagmc_mesher")
+pytest.importorskip("transport_mesher")
 di = pytest.importorskip("dagmc_h5m_file_inspector")
 
 
@@ -49,7 +49,7 @@ def test_overlapping_solids_are_rejected(tmp_path):
                               material_tags="assembly_names")
     with pytest.raises(ValueError, match="Overlapping solids in the CAD"):
         model.export_dagmc_h5m_file(filename=str(tmp_path / "overlapping.h5m"),
-                                    meshing_backend="cad-to-dagmc-mesher")
+                                    meshing_backend="transport-mesher")
 
 
 def test_the_error_names_the_material_tags_not_internal_names(tmp_path):
@@ -59,7 +59,7 @@ def test_the_error_names_the_material_tags_not_internal_names(tmp_path):
                               material_tags="assembly_names")
     with pytest.raises(ValueError) as excinfo:
         model.export_dagmc_h5m_file(filename=str(tmp_path / "overlapping.h5m"),
-                                    meshing_backend="cad-to-dagmc-mesher")
+                                    meshing_backend="transport-mesher")
     message = str(excinfo.value)
     assert "tungsten" in message and "steel" in message
     # the synthetic names are an implementation detail and must not leak
@@ -72,7 +72,7 @@ def test_the_error_says_how_to_fix_it(tmp_path):
                               material_tags="assembly_names")
     with pytest.raises(ValueError, match="cut"):
         model.export_dagmc_h5m_file(filename=str(tmp_path / "overlapping.h5m"),
-                                    meshing_backend="cad-to-dagmc-mesher")
+                                    meshing_backend="transport-mesher")
 
 
 def test_cutting_the_overlap_out_makes_it_valid(tmp_path):
@@ -82,7 +82,7 @@ def test_cutting_the_overlap_out_makes_it_valid(tmp_path):
     model.add_cadquery_object(cadquery_object=_sphere_cut_from_box(),
                               material_tags="assembly_names")
     model.export_dagmc_h5m_file(filename=h5m,
-                                meshing_backend="cad-to-dagmc-mesher")
+                                meshing_backend="transport-mesher")
     assert sorted(di.get_volumes_and_materials(h5m).values()) == ["steel", "tungsten"]
 
 
@@ -96,7 +96,7 @@ def test_touching_solids_are_still_fine(tmp_path):
     model.add_cadquery_object(cadquery_object=assembly,
                               material_tags="assembly_names")
     model.export_dagmc_h5m_file(filename=h5m,
-                                meshing_backend="cad-to-dagmc-mesher")
+                                meshing_backend="transport-mesher")
     assert sorted(di.get_volumes_and_materials(h5m).values()) == ["steel", "water"]
 
 
@@ -131,7 +131,7 @@ def test_check_overlaps_finds_what_exporting_does_not(tmp_path):
     (with the mesher's warning). The exact check names them."""
     model = _intersecting_spheres()
     model.export_dagmc_h5m_file(filename=str(tmp_path / "spheres.h5m"),
-                                meshing_backend="cad-to-dagmc-mesher")
+                                meshing_backend="transport-mesher")
     report = model.check_overlaps(progress=False)
     assert [(o.name_a, o.name_b) for o in report.overlaps] == [
         ("steel (solid 0)", "water (solid 1)")
@@ -179,7 +179,7 @@ def test_a_face_pressed_into_its_neighbour_is_described_as_such(tmp_path):
     model.add_cadquery_object(slab, material_tags=["water"])
     with pytest.raises(ValueError) as excinfo:
         model.export_dagmc_h5m_file(filename=str(tmp_path / "overlapping.h5m"),
-                                    meshing_backend="cad-to-dagmc-mesher")
+                                    meshing_backend="transport-mesher")
     message = str(excinfo.value)
     assert (
         "'steel' (solid 0) and 'water' (solid 1) overlap by 100 cm³ along a "
@@ -193,7 +193,7 @@ def test_a_face_pressed_into_its_neighbour_is_described_as_such(tmp_path):
 def test_the_mesher_message_is_passed_on_in_the_callers_names(monkeypatch, tmp_path):
     """Whatever the mesher says about the overlap reaches the user whole, with
     its per-solid names turned back into material tags and input positions."""
-    import cad_to_dagmc_mesher.cad as mesher_cad
+    import transport_mesher.cad as mesher_cad
 
     def overlapping(*args, **kwargs):
         raise mesher_cad.OverlappingSolidsError(
@@ -211,7 +211,7 @@ def test_the_mesher_message_is_passed_on_in_the_callers_names(monkeypatch, tmp_p
     )
     with pytest.raises(ValueError) as excinfo:
         model.export_dagmc_h5m_file(filename=str(tmp_path / "overlapping.h5m"),
-                                    meshing_backend="cad-to-dagmc-mesher")
+                                    meshing_backend="transport-mesher")
     assert str(excinfo.value) == (
         "Overlapping solids in the CAD:\n"
         "  'steel' (solid 0) and 'water' (solid 1) overlap by 2.42 cm³ along a "

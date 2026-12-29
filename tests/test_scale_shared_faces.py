@@ -5,7 +5,7 @@ and the contact patch becomes one face shared by both solids, which DAGMC needs
 as a single surface with a sense for each volume. Scaling each solid on its own
 gave each its own copy of that face, so geometry imprinted before it was
 loaded, and exported with imprint=False, lost the shared surface whenever it
-was scaled for the cad-to-dagmc-mesher backend.
+was scaled for the transport-mesher backend.
 """
 
 import cadquery as cq
@@ -72,7 +72,7 @@ def _shared_surfaces(h5m_filename):
     return [s for s in model.surfaces if s.forward_volume and s.reverse_volume]
 
 
-@pytest.mark.parametrize("meshing_backend", ["cad-to-dagmc-mesher", "gmsh"])
+@pytest.mark.parametrize("meshing_backend", ["transport-mesher", "gmsh"])
 @pytest.mark.parametrize("scale_at", ["export", "add"])
 def test_pre_imprinted_geometry_scaled_has_one_shared_surface(
     tmp_path, meshing_backend, scale_at
@@ -87,7 +87,7 @@ def test_pre_imprinted_geometry_scaled_has_one_shared_surface(
     )
     sizing = (
         {"tolerance": 1.0}
-        if meshing_backend == "cad-to-dagmc-mesher"
+        if meshing_backend == "transport-mesher"
         else {"max_mesh_size": 20.0}
     )
     h5m_filename = tmp_path / "dagmc.h5m"

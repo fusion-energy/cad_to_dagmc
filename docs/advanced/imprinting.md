@@ -116,7 +116,7 @@ model.add_cadquery_object(
 model.export_dagmc_h5m_file(
     filename="pre_imprinted.h5m",
     imprint=False,
-    meshing_backend="cad-to-dagmc-mesher",
+    meshing_backend="transport-mesher",
     scale_factor=10,
 )
 ```
@@ -124,7 +124,7 @@ model.export_dagmc_h5m_file(
 This works because a BREP file keeps the topology the imprint created. The
 face two solids share is stored once and referenced by both, which is what
 gives the DAGMC surface between them a sense for each volume. Both the
-cad-to-dagmc-mesher and Gmsh backends support this, including with
+transport-mesher and Gmsh backends support this, including with
 `scale_factor`.
 
 :::{warning}

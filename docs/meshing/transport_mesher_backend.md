@@ -1,6 +1,6 @@
-# cad-to-dagmc-mesher Backend
+# transport-mesher Backend
 
-The [cad-to-dagmc-mesher](https://github.com/fusion-energy/cad-to-dagmc-mesher) backend, the default, is a mesher written for DAGMC geometry. It creates triangle surface meshes using constrained Delaunay triangulation and can also fill volumes with tetrahedra, so it produces both the DAGMC h5m file and a VTK volume mesh. It is installed by pip with cad_to_dagmc, but conda-forge does not have it; see [Optional packages](../installation.md#optional-packages).
+The [transport-mesher](https://github.com/fusion-energy/transport-mesher) backend, the default, is a mesher written for particle transport. It creates triangle surface meshes using constrained Delaunay triangulation and can also fill volumes with tetrahedra, so it produces both the DAGMC h5m file and a VTK volume mesh. It is installed by pip with cad_to_dagmc, but conda-forge does not have it; see [Optional packages](../installation.md#optional-packages).
 
 ## Why a Neutronics-Specific Mesh?
 
@@ -41,7 +41,7 @@ model.add_cadquery_object(assembly, material_tags=["mat1"])
 
 model.export_dagmc_h5m_file(
     filename="dagmc.h5m",
-    meshing_backend="cad-to-dagmc-mesher",
+    meshing_backend="transport-mesher",
     tolerance=0.5,
     angular_tolerance=0.2,
 )
@@ -76,7 +76,7 @@ then returns a `(dagmc_filename, umesh_filename)` tuple. See
 | `angular_tolerance` | float | 0.2 | Largest angle, in radians, between the normals of neighbouring facets on a curved face (angular deflection) |
 | `target_edge_length` | float | None | Target edge length of the tetrahedra, in the units of the scaled geometry. Needed for a volume mesh. A length that would put more than 20 million points inside one solid raises `ValueError` |
 | `tet_volumes` | list of str | None | Material tags of the volumes to fill with tetrahedra. Their surfaces are remeshed for `target_edge_length`, and `tolerance` and `angular_tolerance` affect them only when some volumes are left unfilled. None means every volume in `export_unstructured_mesh_file`. In `export_dagmc_h5m_file` None means no volume mesh, and `target_edge_length` without `tet_volumes` raises `ValueError` |
-| `mesh_threads` | int or "all" | "all" | Threads for the meshing after the imprint; fewer threads lower the peak RAM. See [Parallel Processing](../advanced/parallel_processing.md#limiting-cad-to-dagmc-mesher-meshing-threads) |
+| `mesh_threads` | int or "all" | "all" | Threads for the meshing after the imprint; fewer threads lower the peak RAM. See [Parallel Processing](../advanced/parallel_processing.md#limiting-transport-mesher-meshing-threads) |
 
 `scale_factor` is applied before meshing, so with `scale_factor=100` (metres
 to centimetres) the default `tolerance` of 0.5 is 5 mm.

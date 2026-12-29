@@ -247,7 +247,7 @@ def build_figure(theme_name):
         "meshing",
         11.3,
         1.5,
-        "cad-to-dagmc-mesher",
+        "transport-mesher",
         [("default, surface and tets", False)],
     )
     gmsh_left, gmsh_right = draw_box(

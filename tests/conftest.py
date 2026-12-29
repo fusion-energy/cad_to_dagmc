@@ -12,9 +12,9 @@ except ImportError:
     PYMOAB_AVAILABLE = False
 
 
-# Check if cad-to-dagmc-mesher is available
+# Check if transport-mesher is available
 try:
-    import cad_to_dagmc_mesher as _mesher  # noqa: F401
+    import transport_mesher as _mesher  # noqa: F401
     MESHER_AVAILABLE = True
 except ImportError:
     MESHER_AVAILABLE = False
@@ -25,7 +25,7 @@ def pytest_configure(config):
     """Register the markers used to declare optional dependencies."""
     config.addinivalue_line(
         "markers",
-        "requires_mesher: test needs cad-to-dagmc-mesher to be installed",
+        "requires_mesher: test needs transport-mesher to be installed",
     )
 
 
@@ -48,7 +48,7 @@ def h5m_backend(request):
 def pytest_collection_modifyitems(config, items):
     """Skip tests if required dependencies are not installed."""
     skip_pymoab = pytest.mark.skip(reason="pymoab not installed")
-    skip_mesher = pytest.mark.skip(reason="cad-to-dagmc-mesher not installed")
+    skip_mesher = pytest.mark.skip(reason="transport-mesher not installed")
     for item in items:
         # Skip tests that ask for the mesher directly rather than through a
         # meshing_backend parameter
@@ -69,9 +69,9 @@ def pytest_collection_modifyitems(config, items):
             ):
                 item.add_marker(skip_pymoab)
 
-            # Skip cad-to-dagmc-mesher backend tests if the mesher is not installed
+            # Skip transport-mesher backend tests if the mesher is not installed
             if (
                 not MESHER_AVAILABLE
-                and params.get("meshing_backend") == "cad-to-dagmc-mesher"
+                and params.get("meshing_backend") == "transport-mesher"
             ):
                 item.add_marker(skip_mesher)

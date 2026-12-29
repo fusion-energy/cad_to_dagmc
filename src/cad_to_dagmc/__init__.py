@@ -11,7 +11,7 @@ except PackageNotFoundError:
 
     __version__ = get_version(root="..", relative_to=__file__)
 
-__all__ = ["CadToDagmcMesherNotFoundError", "PyMoabNotFoundError", "__version__"]
+__all__ = ["PyMoabNotFoundError", "TransportMesherNotFoundError", "__version__"]
 
 from .core import *
-from .core import CadToDagmcMesherNotFoundError, PyMoabNotFoundError
+from .core import PyMoabNotFoundError, TransportMesherNotFoundError

@@ -1,6 +1,6 @@
-"""The cad-to-dagmc-mesher auto-refine report is kept for inspection.
+"""The transport-mesher auto-refine report is kept for inspection.
 
-cad-to-dagmc-mesher refines folding solids automatically and returns a report
+transport-mesher refines folding solids automatically and returns a report
 of what it did (rounds, convergence, remaining folds, final tolerances). It
 used to be dropped, leaving a printed log as the only record. Refinement itself
 needs no settings here: the mesher's default gives the same mesh whatever the
@@ -29,7 +29,7 @@ def _export(model, tmp_path, **kwargs):
 def test_the_refinement_report_is_kept(tmp_path):
     model = _model()
     assert model.refinement is None
-    _export(model, tmp_path, meshing_backend="cad-to-dagmc-mesher", tolerance=1.0)
+    _export(model, tmp_path, meshing_backend="transport-mesher", tolerance=1.0)
     assert model.refinement is not None
     assert {"rounds", "converged", "remaining_folds"} <= set(model.refinement)
 
@@ -37,7 +37,7 @@ def test_the_refinement_report_is_kept(tmp_path):
 def test_a_later_export_without_refinement_clears_the_report(tmp_path):
     """A stale report must not outlive the export it describes."""
     model = _model()
-    _export(model, tmp_path, meshing_backend="cad-to-dagmc-mesher", tolerance=1.0)
+    _export(model, tmp_path, meshing_backend="transport-mesher", tolerance=1.0)
     _export(model, tmp_path, meshing_backend="gmsh")
     assert model.refinement is None
 
@@ -45,4 +45,4 @@ def test_a_later_export_without_refinement_clears_the_report(tmp_path):
 @pytest.mark.parametrize("option", ["auto_refine", "memory_budget_gb", "max_refine_rounds"])
 def test_refinement_has_no_user_settings(tmp_path, option):
     with pytest.raises(ValueError, match="Invalid keyword arguments"):
-        _export(_model(), tmp_path, meshing_backend="cad-to-dagmc-mesher", **{option: 1})
+        _export(_model(), tmp_path, meshing_backend="transport-mesher", **{option: 1})
