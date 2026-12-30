@@ -9,8 +9,10 @@ import pytest
 from OCP.BOPAlgo import BOPAlgo_GlueEnum
 from test_imprint_threads import (
     GLUES,
+    GMSH_PATHS,
     IMPRINT_MODES,
     IMPRINT_PATHS,
+    MESHER_PATHS,
     _assert_outputs,
     _export,
     _model,
@@ -22,7 +24,7 @@ from test_imprint_threads import (
 )
 
 from cad_to_dagmc.core import (
-    _mesh_with_cad_to_dagmc_mesher,
+    _mesh_with_transport_mesher,
     imprint_assembly,
 )
 
@@ -36,9 +38,9 @@ def _expected_response(imprint):
     return nullcontext()
 
 
-@pytest.mark.parametrize("path", IMPRINT_PATHS)
+@pytest.mark.parametrize("path", GMSH_PATHS)
 @pytest.mark.parametrize("imprint", IMPRINT_MODES)
-def test_every_export_passes_scalar_mode_and_thread_limit(tmp_path, imprint_calls, path, imprint):
+def test_gmsh_exports_pass_scalar_mode_and_thread_limit(tmp_path, imprint_calls, path, imprint):
     before = _pool_threads()
     with _expected_response(imprint):
         _export(path, _model(), tmp_path, imprint, imprint_threads=1)
@@ -54,6 +56,17 @@ def test_every_export_passes_scalar_mode_and_thread_limit(tmp_path, imprint_call
         _assert_outputs(path, tmp_path)
 
 
+@pytest.mark.parametrize("path", MESHER_PATHS)
+@pytest.mark.parametrize("imprint", IMPRINT_MODES)
+def test_mesher_exports_imprint_without_cadquery(tmp_path, imprint_calls, path, imprint):
+    """Every mode works whichever CadQuery is installed, as transport-mesher does the imprint."""
+    before = _pool_threads()
+    _export(path, _model(), tmp_path, imprint, imprint_threads=1)
+    assert imprint_calls == []
+    assert _pool_threads() == before
+    _assert_outputs(path, tmp_path)
+
+
 @pytest.mark.parametrize("path", IMPRINT_PATHS)
 @pytest.mark.parametrize("imprint", IMPRINT_MODES)
 def test_single_solid_exports_skip_imprint_for_all_modes(tmp_path, imprint_calls, path, imprint):
@@ -64,7 +77,7 @@ def test_single_solid_exports_skip_imprint_for_all_modes(tmp_path, imprint_calls
     _assert_outputs(path, tmp_path)
 
 
-@pytest.mark.parametrize("path", IMPRINT_PATHS)
+@pytest.mark.parametrize("path", GMSH_PATHS)
 @pytest.mark.parametrize("imprint", ["full", None])
 def test_legacy_signature_rejects_unsupported_modes_without_outputs(tmp_path, monkeypatch, path, imprint):
     calls = []
@@ -192,7 +205,7 @@ def test_full_and_partial_face_contact_topology(
     ("partial", "all"), ("full", 3), (None, 1), (False, "all"), (False, 2),
 ])
 def test_mesher_adapter_forwards_raw_scalar_arguments(monkeypatch, imprint, imprint_threads):
-    cad = pytest.importorskip("cad_to_dagmc_mesher.cad")
+    cad = pytest.importorskip("transport_mesher.cad")
     calls = []
     real_imprint, before = cq.occ_impl.assembly.imprint, _pool_threads()
 
@@ -204,7 +217,7 @@ def test_mesher_adapter_forwards_raw_scalar_arguments(monkeypatch, imprint, impr
                 "material_tags": [config.name for config in solid_config]}
 
     monkeypatch.setattr(cad, "mesh_assembly", mesh_assembly)
-    _mesh_with_cad_to_dagmc_mesher(
+    _mesh_with_transport_mesher(
         _two_touching_boxes(), ["left", "right"], 1.0, 0.3,
         tet_volumes=None, target_edge_length=None, imprint=imprint,
         imprint_threads=imprint_threads,
@@ -215,7 +228,7 @@ def test_mesher_adapter_forwards_raw_scalar_arguments(monkeypatch, imprint, impr
 
 
 def test_mesher_adapter_has_separate_threads_but_no_glue_keyword():
-    parameters = inspect.signature(_mesh_with_cad_to_dagmc_mesher).parameters
+    parameters = inspect.signature(_mesh_with_transport_mesher).parameters
     assert "imprint" in parameters
     assert parameters["imprint_threads"].default == "all"
     assert not {"glue", "imprint_glue"} & parameters.keys()

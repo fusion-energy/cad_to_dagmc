@@ -24,7 +24,7 @@ assembly.add(cq.Workplane("XY").sphere(10), name="sphere")
 model = CadToDagmc()
 model.add_cadquery_object(assembly, material_tags=["tungsten"])
 
-# Surface mesh, from the default cad-to-dagmc-mesher backend
+# Surface mesh, from the default transport-mesher backend
 model.export_dagmc_h5m_file(filename="dagmc.h5m")
 
 # Volume mesh. Without target_edge_length this runs on Gmsh, with

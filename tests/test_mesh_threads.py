@@ -1,4 +1,4 @@
-"""mesh_threads is passed to the cad-to-dagmc-mesher backend and validated.
+"""mesh_threads is passed to the transport-mesher backend and validated.
 
 The mesher runs the parallel work of meshing after the imprint on that many
 threads; "all" (the default) leaves it as it was. The gmsh backend has its
@@ -34,18 +34,18 @@ def _model():
 def _mesher_export(method, tmp_path, **kwargs):
     if method == "export_dagmc_h5m_file":
         return _model().export_dagmc_h5m_file(
-            filename=str(tmp_path / "dagmc.h5m"), meshing_backend="cad-to-dagmc-mesher",
+            filename=str(tmp_path / "dagmc.h5m"), meshing_backend="transport-mesher",
             tolerance=1.0, angular_tolerance=0.5, **kwargs,
         )
     return _model().export_unstructured_mesh_file(
-        filename=str(tmp_path / "umesh.vtk"), meshing_backend="cad-to-dagmc-mesher",
+        filename=str(tmp_path / "umesh.vtk"), meshing_backend="transport-mesher",
         target_edge_length=3.0, tolerance=1.0, angular_tolerance=0.5, **kwargs,
     )
 
 
 @pytest.fixture
 def mesher_calls(monkeypatch):
-    mesher = pytest.importorskip("cad_to_dagmc_mesher.cad")
+    mesher = pytest.importorskip("transport_mesher.cad")
     real = mesher.mesh_assembly
     calls = []
 
@@ -74,14 +74,14 @@ def test_invalid_threads_are_rejected(threads):
 
 
 @pytest.mark.parametrize("method, suffix", METHODS)
-@pytest.mark.parametrize("backend", ["gmsh", "cad-to-dagmc-mesher"])
+@pytest.mark.parametrize("backend", ["gmsh", "transport-mesher"])
 @pytest.mark.parametrize("threads", [0, True, "4"])
 def test_public_methods_validate_before_side_effects(
     tmp_path, monkeypatch, method, suffix, backend, threads,
 ):
     guard = Mock(side_effect=AssertionError("geometry or meshing ran before validation"))
     for name in ("get_ids_from_assembly", "imprint_assembly", "init_gmsh",
-                 "_mesh_with_cad_to_dagmc_mesher"):
+                 "_mesh_with_transport_mesher"):
         monkeypatch.setattr(f"cad_to_dagmc.core.{name}", guard)
     monkeypatch.setattr(CadToDagmc, "_export_unstructured_mesh_file_with_mesher", guard)
     with pytest.raises(ValueError) as error:
@@ -100,7 +100,7 @@ def test_mesh_threads_reaches_the_mesher(tmp_path, monkeypatch, method, _suffix)
     # A stand-in that takes mesh_threads, so this checks the forwarding whether
     # or not the installed mesher has the argument yet. It drops the value
     # before calling a mesher that does not.
-    mesher = pytest.importorskip("cad_to_dagmc_mesher.cad")
+    mesher = pytest.importorskip("transport_mesher.cad")
     real = mesher.mesh_assembly
     signature = inspect.signature(real)
     takes = "mesh_threads" in signature.parameters
@@ -134,7 +134,7 @@ def test_all_is_not_passed_so_older_meshers_still_work(tmp_path, mesher_calls, m
 
 @pytest.mark.parametrize("method, _suffix", METHODS)
 def test_a_mesher_without_mesh_threads_refuses_a_limit(tmp_path, monkeypatch, method, _suffix):
-    mesher = pytest.importorskip("cad_to_dagmc_mesher.cad")
+    mesher = pytest.importorskip("transport_mesher.cad")
     real = mesher.mesh_assembly
 
     def older(assembly, solid_config=None, imprint="partial", *, imprint_threads="all"):
@@ -149,9 +149,9 @@ def test_a_mesher_without_mesh_threads_refuses_a_limit(tmp_path, monkeypatch, me
 
 
 def test_thread_count_does_not_change_the_mesh(tmp_path, monkeypatch):
-    mesher = pytest.importorskip("cad_to_dagmc_mesher.cad")
+    mesher = pytest.importorskip("transport_mesher.cad")
     if "mesh_threads" not in inspect.signature(mesher.mesh_assembly).parameters:
-        pytest.skip("installed cad-to-dagmc-mesher has no mesh_threads")
+        pytest.skip("installed transport-mesher has no mesh_threads")
     real = mesher.mesh_assembly
     meshes = {}
 

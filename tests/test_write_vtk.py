@@ -224,8 +224,8 @@ def test_combine_tet_meshes_empty():
 
 
 # The following validation tests exercise the fail-fast branches that guard the
-# cad-to-dagmc-mesher backend. They raise before the mesher is imported, so
-# they run even when cad-to-dagmc-mesher is not installed.
+# transport-mesher backend. They raise before the mesher is imported, so
+# they run even when transport-mesher is not installed.
 
 
 def test_export_unstructured_mesh_file_rejects_bad_backend():
@@ -238,13 +238,13 @@ def test_export_unstructured_mesh_file_mesher_requires_target_edge_length():
     model = CadToDagmc()
     with pytest.raises(ValueError, match="target_edge_length"):
         model.export_unstructured_mesh_file(
-            "x.vtk", meshing_backend="cad-to-dagmc-mesher"
+            "x.vtk", meshing_backend="transport-mesher"
         )
 
 
 def test_export_unstructured_mesh_file_auto_selects_mesher():
     """Passing a mesher-specific tet argument without meshing_backend selects
-    the cad-to-dagmc-mesher backend automatically. The mesher branch then
+    the transport-mesher backend automatically. The mesher branch then
     fails fast on the missing target_edge_length, which proves the backend
     was selected (the gmsh backend would not raise this error)."""
     model = CadToDagmc()
@@ -262,7 +262,7 @@ def test_export_dagmc_h5m_file_mesher_requires_both_tet_args():
     with pytest.raises(ValueError, match="target_edge_length"):
         model.export_dagmc_h5m_file(
             filename="x.h5m",
-            meshing_backend="cad-to-dagmc-mesher",
+            meshing_backend="transport-mesher",
             tet_volumes=["mat1"],
         )
 

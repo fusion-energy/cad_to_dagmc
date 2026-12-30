@@ -51,6 +51,6 @@
 ```
 
 ```{eval-rst}
-.. autoexception:: cad_to_dagmc.CadToDagmcMesherNotFoundError
+.. autoexception:: cad_to_dagmc.TransportMesherNotFoundError
    :show-inheritance:
 ```

@@ -4,7 +4,7 @@ from unittest.mock import Mock
 import cadquery as cq
 import pytest
 
-from cad_to_dagmc import CadToDagmc, CadToDagmcMesherNotFoundError
+from cad_to_dagmc import CadToDagmc, TransportMesherNotFoundError
 
 
 class TestKwargsExportDagmcH5mFile:
@@ -34,13 +34,13 @@ class TestKwargsExportDagmcH5mFile:
         assert output_file.exists()
 
     @pytest.mark.requires_mesher
-    def test_cad_to_dagmc_mesher_backend_with_tolerance_params(self, tmp_path):
-        """Test cad-to-dagmc-mesher backend with tolerance parameters"""
+    def test_transport_mesher_backend_with_tolerance_params(self, tmp_path):
+        """Test transport-mesher backend with tolerance parameters"""
         output_file = tmp_path / "test_mesher.h5m"
 
         result = self.my_model.export_dagmc_h5m_file(
             filename=str(output_file),
-            meshing_backend="cad-to-dagmc-mesher",
+            meshing_backend="transport-mesher",
             tolerance=0.05,
             angular_tolerance=0.2,
         )
@@ -48,8 +48,21 @@ class TestKwargsExportDagmcH5mFile:
         assert result == str(output_file)
         assert output_file.exists()
 
+    @pytest.mark.requires_mesher
+    def test_former_backend_name_still_selects_transport_mesher(self, tmp_path, capsys):
+        """The package used to be cad-to-dagmc-mesher, and scripts pass that name."""
+        self.my_model.export_dagmc_h5m_file(
+            filename=str(tmp_path / "former.h5m"), meshing_backend="cad-to-dagmc-mesher"
+        )
+        self.my_model.export_unstructured_mesh_file(
+            filename=str(tmp_path / "former.vtk"),
+            meshing_backend="cad-to-dagmc-mesher",
+            target_edge_length=5,
+        )
+        assert capsys.readouterr().out.count("Using meshing backend: transport-mesher") == 2
+
     def test_mesher_backend_auto_selected_from_tet_volumes(self, tmp_path):
-        """tet_volumes selects the cad-to-dagmc-mesher backend when no
+        """tet_volumes selects the transport-mesher backend when no
         meshing_backend is given. The mesher branch then fails fast because
         target_edge_length is missing, which proves the backend was selected."""
         with pytest.raises(ValueError, match="requires BOTH tet_volumes"):
@@ -59,7 +72,7 @@ class TestKwargsExportDagmcH5mFile:
             )
 
     def test_mesher_backend_auto_selected_from_target_edge_length(self, tmp_path):
-        """target_edge_length selects the cad-to-dagmc-mesher backend when no
+        """target_edge_length selects the transport-mesher backend when no
         meshing_backend is given."""
         with pytest.raises(ValueError, match="requires BOTH tet_volumes"):
             self.my_model.export_dagmc_h5m_file(
@@ -89,7 +102,7 @@ class TestKwargsExportDagmcH5mFile:
     )
     def test_tolerance_kwargs_select_mesher(self, tmp_path, capsys, mesher_kwargs):
         """tolerance and angular_tolerance are only accepted by the
-        cad-to-dagmc-mesher backend, so they select it without any warning."""
+        transport-mesher backend, so they select it without any warning."""
         output_file = tmp_path / "mesher_kwargs.h5m"
 
         with warnings.catch_warnings():
@@ -100,7 +113,7 @@ class TestKwargsExportDagmcH5mFile:
 
         assert result == str(output_file)
         assert output_file.exists()
-        assert "Using meshing backend: cad-to-dagmc-mesher" in capsys.readouterr().out
+        assert "Using meshing backend: transport-mesher" in capsys.readouterr().out
 
     def test_tolerance_with_gmsh_args_is_ambiguous(self, tmp_path):
         """tolerance selects the mesher and min_mesh_size selects gmsh, so
@@ -113,7 +126,7 @@ class TestKwargsExportDagmcH5mFile:
             )
 
     def test_tolerance_with_umesh_filename_needs_the_tet_arguments(self, tmp_path):
-        """umesh_filename is accepted by gmsh and cad-to-dagmc-mesher, so with
+        """umesh_filename is accepted by gmsh and transport-mesher, so with
         tolerance it is not ambiguous: the mesher is selected, and it says it
         needs tet_volumes and target_edge_length to write the volume mesh."""
         with pytest.raises(ValueError, match="requires BOTH tet_volumes"):
@@ -134,7 +147,7 @@ class TestKwargsExportDagmcH5mFile:
 
         message = str(excinfo.value)
         assert "Provided GMSH arguments: ['min_mesh_size']" in message
-        assert "Provided cad-to-dagmc-mesher arguments: ['tolerance']" in message
+        assert "Provided transport-mesher arguments: ['tolerance']" in message
 
     def test_umesh_filename_alone_still_selects_gmsh(self, tmp_path):
         """umesh_filename on its own remains a gmsh request."""
@@ -162,19 +175,19 @@ class TestKwargsExportDagmcH5mFile:
     def test_mesher_kwargs_without_mesher_installed_raises_helpful_error(
         self, tmp_path, monkeypatch
     ):
-        """cad-to-dagmc-mesher is not on conda-forge, so when it would be auto
+        """transport-mesher is not on conda-forge, so when it would be auto
         selected but is missing the user is told how to proceed."""
         monkeypatch.setattr(
-            "cad_to_dagmc.core._cad_to_dagmc_mesher_is_available", lambda: False
+            "cad_to_dagmc.core._transport_mesher_is_available", lambda: False
         )
 
-        with pytest.raises(CadToDagmcMesherNotFoundError) as excinfo:
+        with pytest.raises(TransportMesherNotFoundError) as excinfo:
             self.my_model.export_dagmc_h5m_file(
                 filename=str(tmp_path / "no_mesher.h5m"), tolerance=0.05
             )
 
         message = str(excinfo.value)
-        assert "pip install cad-to-dagmc-mesher" in message
+        assert "pip install transport-mesher" in message
         assert "meshing_backend='gmsh'" in message
         assert "tolerance" in message
 
@@ -183,7 +196,7 @@ class TestKwargsExportDagmcH5mFile:
     ):
         """The remedy the error suggests actually works."""
         monkeypatch.setattr(
-            "cad_to_dagmc.core._cad_to_dagmc_mesher_is_available", lambda: False
+            "cad_to_dagmc.core._transport_mesher_is_available", lambda: False
         )
         output_file = tmp_path / "explicit_gmsh_no_mesher.h5m"
 
@@ -199,11 +212,11 @@ class TestKwargsExportDagmcH5mFile:
     ):
         """A plain export must not be affected by the mesher being absent.
 
-        cad-to-dagmc-mesher is not on conda-forge, so a call that names no
+        transport-mesher is not on conda-forge, so a call that names no
         backend has to keep working without it rather than raising.
         """
         monkeypatch.setattr(
-            "cad_to_dagmc.core._cad_to_dagmc_mesher_is_available", lambda: False
+            "cad_to_dagmc.core._transport_mesher_is_available", lambda: False
         )
         output_file = tmp_path / "default_no_mesher.h5m"
 
@@ -214,7 +227,7 @@ class TestKwargsExportDagmcH5mFile:
         assert output_file.exists()
         assert "Using meshing backend: gmsh" in capsys.readouterr().out
 
-    def test_no_backend_args_default_to_cad_to_dagmc_mesher(self, tmp_path, capsys):
+    def test_no_backend_args_default_to_transport_mesher(self, tmp_path, capsys):
         """With no backend selecting arguments the mesher is chosen."""
         output_file = tmp_path / "auto_default.h5m"
 
@@ -225,7 +238,7 @@ class TestKwargsExportDagmcH5mFile:
 
         assert result == str(output_file)
         assert output_file.exists()
-        assert "Using meshing backend: cad-to-dagmc-mesher" in capsys.readouterr().out
+        assert "Using meshing backend: transport-mesher" in capsys.readouterr().out
         # Naming no backend expresses no preference, so there is nothing to
         # disambiguate and nothing to warn about.
         assert not [
@@ -234,7 +247,7 @@ class TestKwargsExportDagmcH5mFile:
 
     def test_imprint_threads_alone_does_not_select_a_backend(self, tmp_path, monkeypatch, capsys):
         """A shared imprint option leaves the default mesher choice unchanged."""
-        monkeypatch.setattr("cad_to_dagmc.core._cad_to_dagmc_mesher_is_available", lambda: True)
+        monkeypatch.setattr("cad_to_dagmc.core._transport_mesher_is_available", lambda: True)
         guard = Mock(side_effect=RuntimeError("backend selected"))
         monkeypatch.setattr("cad_to_dagmc.core.get_ids_from_assembly", guard)
         with warnings.catch_warnings():
@@ -244,7 +257,7 @@ class TestKwargsExportDagmcH5mFile:
                     filename=str(tmp_path / "shared_imprint_threads.h5m"), imprint_threads=1,
                 )
         guard.assert_called_once()
-        assert "Using meshing backend: cad-to-dagmc-mesher" in capsys.readouterr().out
+        assert "Using meshing backend: transport-mesher" in capsys.readouterr().out
         assert not list(tmp_path.iterdir())
 
     def test_invalid_meshing_backend_raises_error(self, tmp_path):
@@ -257,7 +270,7 @@ class TestKwargsExportDagmcH5mFile:
             )
 
     def test_gmsh_backend_warns_about_mesher_parameters(self, tmp_path):
-        """Test that GMSH backend warns about unused cad-to-dagmc-mesher parameters"""
+        """Test that GMSH backend warns about unused transport-mesher parameters"""
         output_file = tmp_path / "test_warnings_gmsh.h5m"
 
         with warnings.catch_warnings(record=True) as w:
@@ -266,7 +279,7 @@ class TestKwargsExportDagmcH5mFile:
             self.my_model.export_dagmc_h5m_file(
                 filename=str(output_file),
                 meshing_backend="gmsh",
-                tolerance=0.05,  # cad-to-dagmc-mesher parameter, should be ignored
+                tolerance=0.05,  # transport-mesher parameter, should be ignored
                 min_mesh_size=0.1,
             )
 
@@ -291,12 +304,12 @@ class TestKwargsExportDagmcH5mFile:
 
     @pytest.mark.requires_mesher
     def test_mesher_backend_with_all_valid_parameters(self, tmp_path):
-        """Test cad-to-dagmc-mesher backend with all valid parameters"""
+        """Test transport-mesher backend with all valid parameters"""
         output_file = tmp_path / "test_mesher_all_params.h5m"
 
         result = self.my_model.export_dagmc_h5m_file(
             filename=str(output_file),
-            meshing_backend="cad-to-dagmc-mesher",
+            meshing_backend="transport-mesher",
             tolerance=0.01,
             angular_tolerance=0.15,
             scale_factor=2.0,
@@ -333,10 +346,10 @@ class TestKwargsExportDagmcH5mFile:
         output_file_cq = tmp_path / "test_switch_mesher.h5m"
         output_file_gmsh = tmp_path / "test_switch_gmsh.h5m"
 
-        # Export with cad-to-dagmc-mesher backend
+        # Export with transport-mesher backend
         result_cq = self.my_model.export_dagmc_h5m_file(
             filename=str(output_file_cq),
-            meshing_backend="cad-to-dagmc-mesher",
+            meshing_backend="transport-mesher",
             tolerance=0.1,
         )
 
@@ -399,13 +412,13 @@ class TestKwargsValidation:
 
     @pytest.mark.requires_mesher
     def test_all_valid_mesher_kwargs_accepted(self, tmp_path):
-        """Test that all valid cad-to-dagmc-mesher surface kwargs are accepted"""
+        """Test that all valid transport-mesher surface kwargs are accepted"""
         output_file = tmp_path / "test_valid_mesher_kwargs.h5m"
 
         # Should not raise any error
         result = self.my_model.export_dagmc_h5m_file(
             filename=str(output_file),
-            meshing_backend="cad-to-dagmc-mesher",
+            meshing_backend="transport-mesher",
             tolerance=0.1,
             angular_tolerance=0.2,
         )
@@ -496,12 +509,12 @@ class TestKwargsWithMultipleVolumes:
 
     @pytest.mark.requires_mesher
     def test_mesher_backend_with_multiple_volumes(self, tmp_path):
-        """Test cad-to-dagmc-mesher backend works with multiple volumes"""
+        """Test transport-mesher backend works with multiple volumes"""
         output_file = tmp_path / "test_multi_volume_mesher.h5m"
 
         result = self.my_model.export_dagmc_h5m_file(
             filename=str(output_file),
-            meshing_backend="cad-to-dagmc-mesher",
+            meshing_backend="transport-mesher",
             tolerance=0.08,
             angular_tolerance=0.12,
         )

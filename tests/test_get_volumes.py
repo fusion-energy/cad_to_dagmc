@@ -51,7 +51,7 @@ def test_get_volumes(scale_factor, expected_bbox):
             1.0,
             (-5.0000001, -5.0000001, -5.0000001),
             (5.0000001, 5.0000001, 5.0000001),
-            "cad-to-dagmc-mesher",
+            "transport-mesher",
         ),
         (
             1.0,
@@ -63,7 +63,7 @@ def test_get_volumes(scale_factor, expected_bbox):
             2.0,
             (-10.0000001, -10.0000001, -10.0000001),
             (10.0000001, 10.0000001, 10.0000001),
-            "cad-to-dagmc-mesher",
+            "transport-mesher",
         ),
         (
             2.0,
@@ -75,7 +75,7 @@ def test_get_volumes(scale_factor, expected_bbox):
             10.0,
             (-50.0000001, -50.0000001, -50.0000001),
             (50.0000001, 50.0000001, 50.0000001),
-            "cad-to-dagmc-mesher",
+            "transport-mesher",
         ),
         (
             10.0,

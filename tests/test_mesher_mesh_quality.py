@@ -1,4 +1,4 @@
-"""Mesh quality tests for the cad-to-dagmc-mesher backend.
+"""Mesh quality tests for the transport-mesher backend.
 
 The transport tests check that the outputs are usable by OpenMC. These tests
 check that the meshes themselves are geometrically correct: the tetrahedra
@@ -7,7 +7,7 @@ mesh, touching solids share an identical interface triangulation, and
 scale_factor is applied consistently to both outputs.
 
 All checks use numpy, h5py and trimesh only (no openmc, no pymoab), so they
-run in every CI environment where cad-to-dagmc-mesher is installed.
+run in every CI environment where transport-mesher is installed.
 """
 
 from collections import Counter
@@ -18,7 +18,7 @@ import pytest
 
 from cad_to_dagmc import CadToDagmc
 
-pytest.importorskip("cad_to_dagmc_mesher")
+pytest.importorskip("transport_mesher")
 
 
 def parse_vtk(filename):
@@ -75,7 +75,7 @@ def test_tet_mesh_fills_the_cad_volume(tmp_path):
     model.add_cadquery_object(cylinder, material_tags=["mat1"])
     vtk_file = str(tmp_path / "umesh.vtk")
     model.export_unstructured_mesh_file(filename=vtk_file, target_edge_length=1.5,
-                                        meshing_backend="cad-to-dagmc-mesher")
+                                        meshing_backend="transport-mesher")
 
     verts, tets = parse_vtk(vtk_file)
     assert tets.min() >= 0 and tets.max() < len(verts)
@@ -99,7 +99,7 @@ def test_h5m_and_vtk_are_conformal(tmp_path):
     model.add_cadquery_object(cylinder, material_tags=["mat1"])
     h5m_file = str(tmp_path / "conformal.h5m")
     vtk_file = str(tmp_path / "conformal.vtk")
-    model.export_dagmc_h5m_file(filename=h5m_file, meshing_backend="cad-to-dagmc-mesher", tet_volumes=["mat1"],
+    model.export_dagmc_h5m_file(filename=h5m_file, meshing_backend="transport-mesher", tet_volumes=["mat1"],
                                 target_edge_length=1.5, umesh_filename=vtk_file)
 
     verts, tets = parse_vtk(vtk_file)
@@ -124,7 +124,7 @@ def test_touching_solids_share_identical_interface(tmp_path):
     """Two imprinted touching boxes must get identical interface
     triangulations so the combined volume mesh has no gaps or double
     counted regions at the shared face."""
-    from cad_to_dagmc_mesher.cad import mesh_assembly
+    from transport_mesher.cad import mesh_assembly
 
     assembly = cq.Assembly()
     assembly.add(cq.Workplane("XY").box(10, 10, 10))
@@ -161,7 +161,7 @@ def test_scale_factor_consistent_between_h5m_and_vtk(tmp_path):
     model.add_cadquery_object(cylinder, material_tags=["mat1"])
     h5m_file = str(tmp_path / "scaled.h5m")
     vtk_file = str(tmp_path / "scaled.vtk")
-    model.export_dagmc_h5m_file(filename=h5m_file, meshing_backend="cad-to-dagmc-mesher", tet_volumes=["mat1"],
+    model.export_dagmc_h5m_file(filename=h5m_file, meshing_backend="transport-mesher", tet_volumes=["mat1"],
                                 target_edge_length=3.0, umesh_filename=vtk_file,
                                 scale_factor=2.0)
 
@@ -187,15 +187,15 @@ def test_repeated_exports_are_deterministic_and_independent(tmp_path):
 
     scaled = str(tmp_path / "scaled.vtk")
     model.export_unstructured_mesh_file(filename=scaled, target_edge_length=3.0,
-                                        meshing_backend="cad-to-dagmc-mesher",
+                                        meshing_backend="transport-mesher",
                                         scale_factor=2.0)
 
     first = str(tmp_path / "first.vtk")
     second = str(tmp_path / "second.vtk")
     model.export_unstructured_mesh_file(filename=first, target_edge_length=2.0,
-                                        meshing_backend="cad-to-dagmc-mesher")
+                                        meshing_backend="transport-mesher")
     model.export_unstructured_mesh_file(filename=second, target_edge_length=2.0,
-                                        meshing_backend="cad-to-dagmc-mesher")
+                                        meshing_backend="transport-mesher")
 
     v1, t1 = parse_vtk(first)
     v2, t2 = parse_vtk(second)
