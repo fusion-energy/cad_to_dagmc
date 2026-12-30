@@ -9,6 +9,7 @@ was scaled for the transport-mesher backend.
 """
 
 import cadquery as cq
+import h5py
 import pytest
 
 from cad_to_dagmc import CadToDagmc
@@ -67,9 +68,10 @@ def test_add_cadquery_object_scale_keeps_shared_faces():
 
 
 def _shared_surfaces(h5m_filename):
-    pydagmc = pytest.importorskip("pydagmc")
-    model = pydagmc.Model(str(h5m_filename))
-    return [s for s in model.surfaces if s.forward_volume and s.reverse_volume]
+    """The surfaces with a volume on both sides."""
+    with h5py.File(h5m_filename) as h5m:
+        senses = h5m["tstt/tags/GEOM_SENSE_2/values"][()]
+    return [sense for sense in senses if all(sense)]
 
 
 @pytest.mark.parametrize("meshing_backend", ["transport-mesher", "gmsh"])
@@ -78,7 +80,8 @@ def test_pre_imprinted_geometry_scaled_has_one_shared_surface(
     tmp_path, meshing_backend, scale_at
 ):
     """End to end: imprint first, export with imprint=False, scale on the way."""
-    pytest.importorskip("pydagmc")
+    if meshing_backend == "transport-mesher":
+        pytest.importorskip("transport_mesher")
     model = CadToDagmc()
     model.add_cadquery_object(
         _imprinted_boxes(),
@@ -101,3 +104,21 @@ def test_pre_imprinted_geometry_scaled_has_one_shared_surface(
     )
 
     assert len(_shared_surfaces(h5m_filename)) == 1
+
+
+@pytest.mark.parametrize("imprint, shared", [("partial", 1), (False, 0)])
+def test_solids_that_only_touch_are_not_imprinted_when_told_not_to(tmp_path, imprint, shared):
+    """Only faces the solids already share are kept shared with imprint=False."""
+    pytest.importorskip("transport_mesher")
+    model = CadToDagmc()
+    model.add_cadquery_object(cq.Workplane().box(10, 10, 10), material_tags=["big"])
+    model.add_cadquery_object(
+        cq.Workplane().transformed(offset=(0, 0, 7)).box(4, 4, 4), material_tags=["small"]
+    )
+    h5m_filename = tmp_path / "dagmc.h5m"
+
+    model.export_dagmc_h5m_file(
+        filename=str(h5m_filename), meshing_backend="transport-mesher", imprint=imprint
+    )
+
+    assert len(_shared_surfaces(h5m_filename)) == shared

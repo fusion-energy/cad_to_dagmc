@@ -1574,9 +1574,6 @@ class CadToDagmc:
         # The solids given to add_cadquery_object, before scaling, so that a
         # solid added again by a later call is caught as an overlap
         self._added_solids: set[cq.Shape] = set()
-        # The transport-mesher refinement report from the last export, or
-        # None when no refinement ran.
-        self.refinement = None
 
     def add_stp_file(
         self,
@@ -1736,8 +1733,9 @@ class CadToDagmc:
         the material they share: how much, where, and whether it is a thin
         layer along a contact surface. Run it on CAD you have not checked
         before exporting. Exporting does not run it, because on a large model it
-        can take hours; the overlap checks exporting does run cost nothing but
-        do not see every overlap (two intersecting spheres, for instance).
+        can take long; the overlap checks exporting does run see what the
+        imprint and the mesh show, which may miss an overlap thinner than the
+        tolerance.
 
         Needs transport-mesher.
 
@@ -1852,13 +1850,14 @@ class CadToDagmc:
                 the geometry to cm for use in neutronics.
             imprint: "partial" (default) for non-overlapping contact, "full" for
                 exactly coincident whole faces, None to imprint without glue, or
-                False to skip imprinting entirely. None does not mean the default.
-                CadQuery 2.8.0 supports only partial glue; other modes raise
-                RuntimeError before imprinting multiple solids. A single solid
-                skips imprinting, but arguments are always validated. True,
-                integers, and dictionaries are not accepted.
+                False to skip imprinting entirely, which keeps the faces that
+                solids already share. None does not mean the default.
+                With the gmsh backend, CadQuery 2.8.0 supports only partial glue;
+                other modes raise RuntimeError before imprinting multiple solids.
+                A single solid skips imprinting, but arguments are always
+                validated. True, integers, and dictionaries are not accepted.
             imprint_threads: keyword-only thread limit for imprinting: "all"
-                (default, all OCC logical processors) or a positive int.
+                (default, all logical processors) or a positive int.
                 Fewer threads reduce peak RAM at the cost of speed. The previous
                 OCC pool is restored before meshing, including after errors.
                 Validated even when imprint=False; independent of Gmsh threads.
@@ -2146,7 +2145,7 @@ class CadToDagmc:
                 skips imprinting, but arguments are always validated. True,
                 integers, and dictionaries are not accepted.
             imprint_threads: keyword-only thread limit for imprinting: "all"
-                (default, all OCC logical processors) or a positive int.
+                (default, all logical processors) or a positive int.
                 Fewer threads reduce peak RAM at the cost of speed. The previous
                 OCC pool is restored before meshing, including after errors.
                 Validated even when imprint=False; independent of Gmsh threads.
@@ -2256,13 +2255,14 @@ class CadToDagmc:
                 unaffected by scaling.
             imprint: "partial" (default) for non-overlapping contact, "full" for
                 exactly coincident whole faces, None to imprint without glue, or
-                False to skip imprinting entirely. None does not mean the default.
-                CadQuery 2.8.0 supports only partial glue; other modes raise
-                RuntimeError before imprinting multiple solids. A single solid
-                skips imprinting, but arguments are always validated. True,
-                integers, and dictionaries are not accepted.
+                False to skip imprinting entirely, which keeps the faces that
+                solids already share. None does not mean the default.
+                With the gmsh backend, CadQuery 2.8.0 supports only partial glue;
+                other modes raise RuntimeError before imprinting multiple solids.
+                A single solid skips imprinting, but arguments are always
+                validated. True, integers, and dictionaries are not accepted.
             imprint_threads: keyword-only thread limit for imprinting: "all"
-                (default, all OCC logical processors) or a positive int.
+                (default, all logical processors) or a positive int.
                 Fewer threads reduce peak RAM at the cost of speed. The previous
                 OCC pool is restored before meshing, including after errors.
                 Validated even when imprint=False; independent of Gmsh threads.
@@ -2323,10 +2323,6 @@ class CadToDagmc:
                 - umesh_filename (str): filename for the unstructured volume mesh
                   (default: 'umesh.vtk').
 
-                After meshing, ``self.refinement`` holds the mesher's
-                auto-refine report (rounds, convergence, remaining folds,
-                final per-solid tolerances), or None if no refinement ran.
-
         Returns:
             str: the filename(s) for the files created.
 
@@ -2352,9 +2348,6 @@ class CadToDagmc:
         }
         transport_mesher_keys = {"tolerance", "angular_tolerance", "tet_volumes", "target_edge_length"}
         all_acceptable_keys = gmsh_keys | transport_mesher_keys | {"meshing_backend", "h5m_backend"}
-
-        # A report from an earlier export must not outlive it.
-        self.refinement = None
 
         # Check for invalid kwargs
         invalid_keys = set(kwargs.keys()) - all_acceptable_keys
@@ -2629,7 +2622,6 @@ class CadToDagmc:
                         imprint=imprint,
                         imprint_threads=imprint_threads,
                         mesh_threads=mesh_threads,
-                        report=self,
                     )
                 )
 
@@ -2771,10 +2763,22 @@ def _solid_names(material_tags) -> list[str]:
     return [f"{tag}#{i}" for i, tag in enumerate(material_tags)]
 
 
+def _share_faces(assembly) -> bool:
+    """Whether a face of one solid of the assembly is also a face of another."""
+    seen = set()
+    for obj, _, loc, _ in assembly:
+        for solid in obj.moved(loc).Solids():
+            faces = set(solid.Faces())
+            if not seen.isdisjoint(faces):
+                return True
+            seen |= faces
+    return False
+
+
 def _mesh_with_transport_mesher(
     assembly, material_tags, tolerance, angular_tolerance,
     tet_volumes, target_edge_length, imprint, imprint_threads="all",
-    report=None, mesh_threads="all",
+    mesh_threads="all",
 ):
     """Mesh using transport-mesher and return vertices_to_h5m-compatible output.
 
@@ -2784,8 +2788,8 @@ def _mesh_with_transport_mesher(
     when no solids were volume-meshed. Volume meshing only happens when both
     ``tet_volumes`` and ``target_edge_length`` are supplied.
 
-    When ``report`` is given, its ``refinement`` attribute is set to the
-    mesher's auto-refine report.
+    Solids that already share faces, having been imprinted before they were
+    added, keep them shared when ``imprint`` is False.
     """
     try:
         from transport_mesher.cad import (
@@ -2796,16 +2800,9 @@ def _mesh_with_transport_mesher(
     except ImportError as e:
         raise TransportMesherNotFoundError() from e
 
-    # Address solids individually rather than through the positional
-    # material_tags API. Two reasons:
-    #
-    #  - the mesher only refines per solid, and only guards against refinement
-    #    making things worse, on its solid_config path. The material_tags path
-    #    refines the whole assembly and returns whatever the last round produced,
-    #    so on geometry whose fold count grows with refinement it can hand back a
-    #    mesh worse than the one it started from.
-    #  - tags are reattached by name here instead of by position, so the mapping
-    #    survives the mesher returning solids in a different order.
+    # Address solids by name rather than through the positional material_tags
+    # API, so the mapping survives the mesher returning solids in a different
+    # order.
     names = _solid_names(material_tags)
     tag_by_name = dict(zip(names, material_tags))
     tet_tags = set(tet_volumes or ())
@@ -2837,6 +2834,11 @@ def _mesh_with_transport_mesher(
                 "version that takes mesh_threads."
             )
         threads["mesh_threads"] = mesh_threads
+    # The mesher reads the solids from STEP text, which holds each on its own, so
+    # faces they share would come back as coincident copies. "full" makes one
+    # face of each pair again and splits nothing.
+    if imprint is False and _share_faces(assembly):
+        imprint = "full"
     try:
         result = mesh_assembly(
             assembly,
@@ -2845,9 +2847,6 @@ def _mesh_with_transport_mesher(
             imprint_threads=imprint_threads,
             **threads,
         )
-        refinement = result.get("refinement")
-        if report is not None:
-            report.refinement = refinement
         return (
             result["vertices"],
             result["triangles_by_solid_by_face"],

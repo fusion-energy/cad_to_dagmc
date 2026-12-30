@@ -11,7 +11,7 @@ import numpy as np
 import pytest
 from OCP.OSD import OSD_Parallel, OSD_ThreadPool
 
-from cad_to_dagmc import CadToDagmc
+from cad_to_dagmc import CadToDagmc, core
 from cad_to_dagmc.core import (
     imprint_assembly,
     resolve_imprint,
@@ -47,6 +47,12 @@ IMPRINT_PATHS = {
         ("umesh.vtk",),
     ),
 }
+# The Gmsh routes imprint with CadQuery. transport-mesher imprints by itself.
+GMSH_PATHS = [
+    path for path, (_, options, _) in IMPRINT_PATHS.items()
+    if options.get("meshing_backend") != "transport-mesher"
+]
+MESHER_PATHS = [path for path in IMPRINT_PATHS if path not in GMSH_PATHS]
 
 
 def _pool_threads():
@@ -165,16 +171,10 @@ def test_thread_count_does_not_change_topology():
     assert len(one_thread.Faces()) == len(all_threads.Faces()) == 11
 
 
-@pytest.mark.parametrize("path", IMPRINT_PATHS)
+@pytest.mark.parametrize("path", GMSH_PATHS)
 @pytest.mark.parametrize("requested", [1, 3])
 def test_every_path_limits_imprint_but_not_meshing(tmp_path, monkeypatch, imprint_calls, path, requested):
-    if IMPRINT_PATHS[path][1].get("meshing_backend") == "transport-mesher":
-        boundary = pytest.importorskip("transport_mesher.cad._assembly")
-        name = "_imprint_assembly"
-    else:
-        from cad_to_dagmc import core as boundary
-        name = "init_gmsh"
-    original = getattr(boundary, name)
+    original = core.init_gmsh
     meshing_threads = []
 
     def probe(*args, **kwargs):
@@ -182,7 +182,7 @@ def test_every_path_limits_imprint_but_not_meshing(tmp_path, monkeypatch, imprin
         meshing_threads.append(_pool_threads())
         return result
 
-    monkeypatch.setattr(boundary, name, probe)
+    monkeypatch.setattr(core, "init_gmsh", probe)
     before = _pool_threads()
     with thread_limit(2):
         _export(path, _model(), tmp_path, imprint_threads=requested)
@@ -193,7 +193,7 @@ def test_every_path_limits_imprint_but_not_meshing(tmp_path, monkeypatch, imprin
     _assert_outputs(path, tmp_path)
 
 
-@pytest.mark.parametrize("path", IMPRINT_PATHS)
+@pytest.mark.parametrize("path", GMSH_PATHS)
 def test_all_overrides_and_restores_a_previously_limited_pool(tmp_path, imprint_calls, path):
     before = _pool_threads()
     with thread_limit(1):
@@ -204,7 +204,7 @@ def test_all_overrides_and_restores_a_previously_limited_pool(tmp_path, imprint_
     _assert_outputs(path, tmp_path)
 
 
-@pytest.mark.parametrize("path", IMPRINT_PATHS)
+@pytest.mark.parametrize("path", GMSH_PATHS)
 def test_imprint_failure_restores_pool_and_backend_state(tmp_path, monkeypatch, path):
     real_imprint = cq.occ_impl.assembly.imprint
     before = _pool_threads()

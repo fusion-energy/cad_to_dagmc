@@ -9,8 +9,10 @@ import pytest
 from OCP.BOPAlgo import BOPAlgo_GlueEnum
 from test_imprint_threads import (
     GLUES,
+    GMSH_PATHS,
     IMPRINT_MODES,
     IMPRINT_PATHS,
+    MESHER_PATHS,
     _assert_outputs,
     _export,
     _model,
@@ -36,9 +38,9 @@ def _expected_response(imprint):
     return nullcontext()
 
 
-@pytest.mark.parametrize("path", IMPRINT_PATHS)
+@pytest.mark.parametrize("path", GMSH_PATHS)
 @pytest.mark.parametrize("imprint", IMPRINT_MODES)
-def test_every_export_passes_scalar_mode_and_thread_limit(tmp_path, imprint_calls, path, imprint):
+def test_gmsh_exports_pass_scalar_mode_and_thread_limit(tmp_path, imprint_calls, path, imprint):
     before = _pool_threads()
     with _expected_response(imprint):
         _export(path, _model(), tmp_path, imprint, imprint_threads=1)
@@ -54,6 +56,17 @@ def test_every_export_passes_scalar_mode_and_thread_limit(tmp_path, imprint_call
         _assert_outputs(path, tmp_path)
 
 
+@pytest.mark.parametrize("path", MESHER_PATHS)
+@pytest.mark.parametrize("imprint", IMPRINT_MODES)
+def test_mesher_exports_imprint_without_cadquery(tmp_path, imprint_calls, path, imprint):
+    """Every mode works whichever CadQuery is installed, as transport-mesher does the imprint."""
+    before = _pool_threads()
+    _export(path, _model(), tmp_path, imprint, imprint_threads=1)
+    assert imprint_calls == []
+    assert _pool_threads() == before
+    _assert_outputs(path, tmp_path)
+
+
 @pytest.mark.parametrize("path", IMPRINT_PATHS)
 @pytest.mark.parametrize("imprint", IMPRINT_MODES)
 def test_single_solid_exports_skip_imprint_for_all_modes(tmp_path, imprint_calls, path, imprint):
@@ -64,7 +77,7 @@ def test_single_solid_exports_skip_imprint_for_all_modes(tmp_path, imprint_calls
     _assert_outputs(path, tmp_path)
 
 
-@pytest.mark.parametrize("path", IMPRINT_PATHS)
+@pytest.mark.parametrize("path", GMSH_PATHS)
 @pytest.mark.parametrize("imprint", ["full", None])
 def test_legacy_signature_rejects_unsupported_modes_without_outputs(tmp_path, monkeypatch, path, imprint):
     calls = []

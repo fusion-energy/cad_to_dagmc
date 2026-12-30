@@ -10,12 +10,10 @@ That is not hypothetical. The docs quickstart put a sphere inside a box for a lo
 time and passed CI throughout, so anyone following it built a model with an
 ambiguous region and no way to notice.
 
-Exporting runs the overlap checks that cost nothing: the imprint records what it
-split where faces coincide, and fusing overlapping solids means the per-solid
-names no longer exist in the imprinted compound. Neither sees every overlap (two
-intersecting spheres pass both), and the exact check that does,
-``CadToDagmc.check_overlaps``, can take hours on a large model, so it is the
-user's to run rather than part of every export.
+Exporting refuses the overlaps its imprint and mesh show.
+``CadToDagmc.check_overlaps`` intersects every pair of solids exactly, which can
+take long on a large model, so it is the user's to run rather than part of every
+export.
 """
 import cadquery as cq
 import pytest
@@ -125,14 +123,17 @@ def _intersecting_spheres():
     return model
 
 
-def test_check_overlaps_finds_what_exporting_does_not(tmp_path):
-    """Two intersecting spheres: no coincident faces for the imprint to split,
-    and no solid swallowed, so the free checks exporting runs let them through
-    (with the mesher's warning). The exact check names them."""
-    model = _intersecting_spheres()
-    model.export_dagmc_h5m_file(filename=str(tmp_path / "spheres.h5m"),
-                                meshing_backend="transport-mesher")
-    report = model.check_overlaps(progress=False)
+def test_solids_whose_faces_cross_are_rejected(tmp_path):
+    """Two intersecting spheres: no coincident faces, and neither swallows the other."""
+    with pytest.raises(ValueError, match=r"'steel' \(solid 0\) and 'water' \(solid 1\) overlap by"):
+        _intersecting_spheres().export_dagmc_h5m_file(
+            filename=str(tmp_path / "spheres.h5m"), meshing_backend="transport-mesher"
+        )
+    assert not list(tmp_path.iterdir())
+
+
+def test_check_overlaps_finds_solids_whose_faces_cross():
+    report = _intersecting_spheres().check_overlaps(progress=False)
     assert [(o.name_a, o.name_b) for o in report.overlaps] == [
         ("steel (solid 0)", "water (solid 1)")
     ]

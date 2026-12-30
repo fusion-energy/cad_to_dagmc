@@ -5,7 +5,7 @@ grows with its thread count. Each step has its own limit:
 
 | Step | Argument | Default |
 |------|----------|---------|
-| Imprinting (OpenCASCADE) | `imprint_threads` | `"all"`: every logical processor |
+| Imprinting | `imprint_threads` | `"all"`: every logical processor |
 | Meshing with transport-mesher | `mesh_threads` | `"all"`: every logical processor, unless `RAYON_NUM_THREADS` is set |
 | Meshing with Gmsh | `threads` | `0`: every logical processor, unless `OMP_NUM_THREADS` is set |
 
@@ -47,9 +47,10 @@ model.export_dagmc_h5m_file(
 
 ## Limiting Imprinting Threads
 
-Imprinting is usually the step that needs the most memory. `imprint_threads`
-sets the size of the OpenCASCADE thread pool for the imprint only, with either
-meshing backend:
+`imprint_threads` limits the imprint only, with either meshing backend. For the
+Gmsh backend CadQuery imprints, usually the step that needs the most memory, and
+`imprint_threads` sets the size of the OpenCASCADE thread pool. The
+transport-mesher backend imprints by itself, on threads of its own:
 
 <!--pytest-codeblocks:skip-->
 ```python
@@ -61,7 +62,8 @@ model.export_dagmc_h5m_file(
 
 It takes `"all"` (the default) or a positive int. `"all"` asks for every
 logical processor, even if you limited the pool earlier with `setThreads`. The
-previous pool size is restored after the imprint, including when it raises.
+previous pool size is restored after the imprint, including when it raises. The
+transport-mesher backend does not use or change that pool.
 [Imprinting](imprinting.md) covers the imprint itself.
 
 ## Limiting transport-mesher Meshing Threads
@@ -94,7 +96,7 @@ Pass `threads` instead.
 ## Limiting CadQuery Threads
 
 Your own CadQuery operations, such as the booleans that build a model, run on
-the same OpenCASCADE pool as the imprint. `setThreads` sets its size until you
+the same OpenCASCADE pool as the Gmsh backend's imprint. `setThreads` sets its size until you
 change it again:
 
 <!--pytest-codeblocks:skip-->

@@ -53,8 +53,8 @@ model.export_dagmc_h5m_file(filename="dagmc.h5m", imprint=False)
 
 Turn it off only when no two solids touch, or when you have imprinted the
 geometry yourself (below). A single solid is never imprinted, so it does not
-need `imprint=False`. Turning imprinting off also turns off the
-[overlap checks](overlaps.md#what-exporting-checks) that come with it.
+need `imprint=False`. Turning imprinting off also turns the
+[overlap errors](overlaps.md#what-exporting-checks) into warnings.
 
 Imprinting runs in parallel, and its peak RAM grows with the number of threads.
 If it runs out of memory, try `imprint_threads=1` before `imprint=False`, which
@@ -63,8 +63,8 @@ changes the geometry; see
 
 ## Choosing the Imprint Glue
 
-The glue mode tells OpenCASCADE how the solids meet, so it can skip
-intersection work the geometry does not need.
+The glue mode says how the solids meet, so the imprint can skip intersection
+work the geometry does not need.
 
 | `imprint` | Use it when the solids | Notes |
 |-----------|------------------------|-------|
@@ -72,9 +72,12 @@ intersection work the geometry does not need.
 | `"full"` | share faces that coincide exactly | Intersects no edges or faces, so it does less work than `"partial"` but does not split a face that coincides only in part |
 | `None` | have faces that cross | Glue off, so a full general intersection. The slowest mode |
 
-cad_to_dagmc needs CadQuery 2.8.0 or newer, and CadQuery 2.8.0 imprints with
-partial glue only. On several solids, `"full"` and `None` raise `RuntimeError`
-on both meshing backends. They need a CadQuery that includes
+The transport-mesher backend does its own imprint and takes every mode; there
+`None` imprints as `"partial"` does.
+
+The Gmsh backend imprints with CadQuery. cad_to_dagmc needs CadQuery 2.8.0 or
+newer, and CadQuery 2.8.0 imprints with partial glue only, so on several solids
+`"full"` and `None` raise `RuntimeError`. They need a CadQuery that includes
 [cadquery#2069](https://github.com/CadQuery/cadquery/pull/2069); cad_to_dagmc
 detects it from CadQuery's imprint function, not from the version number.
 
@@ -125,7 +128,9 @@ This works because a BREP file keeps the topology the imprint created. The
 face two solids share is stored once and referenced by both, which is what
 gives the DAGMC surface between them a sense for each volume. Both the
 transport-mesher and Gmsh backends support this, including with
-`scale_factor`.
+`scale_factor`. transport-mesher keeps such faces shared by joining the solids'
+matching faces, as `imprint="full"` does, and so also refuses solids that
+overlap.
 
 :::{warning}
 Use BREP, not STEP. A STEP file stores each solid separately, so the shared
@@ -135,8 +140,7 @@ both volumes, and particles crossing the interface are not handed to the
 neighbouring volume. Nothing reports this. The file is written as normal.
 :::
 
-`imprint=False` also skips the overlap checks that come with the export's
-imprint, so run `model.check_overlaps()` on the imprinted geometry first; see
+The Gmsh backend checks for no overlaps, so before using it run `model.check_overlaps()` on the imprinted geometry first; see
 [Checking every pair](overlaps.md#checking-every-pair).
 
 ## Imprinting and Material Tag Order

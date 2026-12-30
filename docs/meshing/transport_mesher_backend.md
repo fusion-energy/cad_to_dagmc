@@ -1,6 +1,6 @@
 # transport-mesher Backend
 
-The [transport-mesher](https://github.com/fusion-energy/transport-mesher) backend, the default, is a mesher written for particle transport. It creates triangle surface meshes using constrained Delaunay triangulation and can also fill volumes with tetrahedra, so it produces both the DAGMC h5m file and a VTK volume mesh. It is installed by pip with cad_to_dagmc, but conda-forge does not have it; see [Optional packages](../installation.md#optional-packages).
+The [transport-mesher](https://github.com/fusion-energy/transport-mesher) backend, the default, is a mesher written for particle transport. It creates triangle surface meshes using constrained Delaunay triangulation and can also fill volumes with tetrahedra, so it produces both the DAGMC h5m file and a VTK volume mesh. It does its own imprinting, so it does not depend on what the installed CadQuery supports. It is installed by pip with cad_to_dagmc, but conda-forge does not have it; see [Optional packages](../installation.md#optional-packages).
 
 ## Why a Neutronics-Specific Mesh?
 
@@ -97,13 +97,11 @@ loose and the two faces of a thin wall can be meshed through each other: at
 0.5 rad, a 0.7 cm wall's faces crossed. The mesher finds such solids and
 refines them, but a smaller angular tolerance avoids the extra rounds.
 
-After meshing, any solid whose facets fold back, or whose surface crosses
-itself, is meshed again at a finer tolerance, up to four more times, and the
-best mesh is kept. If a round would not fit in the free memory, the export
-raises `RefinementMemoryError` rather than return a less refined mesh.
-`model.refinement` holds the report of the last `export_dagmc_h5m_file` call:
-the rounds used, whether it converged, and each solid's final tolerances. It is
-None after a Gmsh export.
+A face whose facets fold back is meshed again at a finer tolerance, up to four
+more times, and a solid whose surface crosses itself up to twice more. If a
+surface still crosses itself, the export raises an error rather than write it,
+unless it was asked not to imprint. A smaller `tolerance` or
+`angular_tolerance` is then the fix.
 
 ## Limitations
 
