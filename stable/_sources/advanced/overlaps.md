@@ -8,23 +8,19 @@ material, and particles can be lost.
 
 ## What exporting checks
 
-With the cad-to-dagmc-mesher backend (the default for
-`export_dagmc_h5m_file()`), exporting runs the overlap checks that cost nothing
-and refuses two kinds of overlap with a `ValueError` that names the solids:
+With the transport-mesher backend (the default for
+`export_dagmc_h5m_file()`), exporting refuses solids that overlap with a
+`ValueError` that names them and says how much they share and where. It sees the
+overlaps that show in the imprint or in the mesh: a face pressed slightly into
+its neighbour, a sphere left inside a box that should have had it cut out, two
+intersecting spheres or a rod pushed through a box. It is not the exact check of
+every pair below, so it may miss an overlap thinner than the meshing tolerance.
 
-- overlaps along coincident faces, which the imprint splits and records, such
-  as a face pressed slightly into its neighbour or two boxes overlapping;
-- solids the imprint swallows into another, such as a sphere left inside a box
-  that should have had it cut out.
-
-After meshing it also prints a warning where the meshes of two solids
-penetrate each other.
-
-These checks do not see every overlap. Two intersecting spheres, or a rod
-pushed through a box, have no coincident faces and neither swallows the other,
-so they export with only the warning. Both refusals come from the imprint, so
-with `imprint=False` only the warning is left. The Gmsh backend runs none of
-these checks and writes overlapping solids without an error.
+With `imprint=False` overlaps are printed as warnings and the file is written,
+unless the solids share faces because you
+[imprinted them yourself](imprinting.md#meshing-geometry-you-imprinted-yourself).
+The Gmsh backend runs none of these checks and writes overlapping solids without
+an error.
 
 One check runs when the geometry is added rather than exported, whatever the
 backend or `imprint`: `add_cadquery_object()` raises a `ValueError` naming the
@@ -39,8 +35,8 @@ and export with `imprint=False`.
 `check_overlaps` intersects every pair of solids whose bounding boxes overlap,
 exactly, and reports what each pair shares: how much, where, and whether it is
 a thin layer along a contact surface. Exporting does not run it, because on a
-large model it can take hours. It needs cad-to-dagmc-mesher, whichever meshing
-backend you export with, and raises `CadToDagmcMesherNotFoundError` without it.
+large model it can take long. It needs transport-mesher, whichever meshing
+backend you export with, and raises `TransportMesherNotFoundError` without it.
 
 Run it yourself on CAD you have not checked, with the `scale_factor` you will
 export with:
@@ -79,8 +75,8 @@ Done in 0.0 min: 2 overlapping, 0 failed, 0 unchecked.
 `name_b` (the material tag and the solid's position in the model), `shared` (the
 shared volume, in cm³ after `scale_factor`), `thickness`, `box` (the shared
 region's bounding box) and `is_contact_layer`. `report.clean` is `True` only
-when every pair was checked and none overlaps. Pairs OpenCASCADE could not
-intersect are listed in `report.failed`, and `report.unchecked` counts the pairs
+when every pair was checked and none overlaps. Pairs that could not be
+intersected are listed in `report.failed`, and `report.unchecked` counts the pairs
 that `max_seconds` left out.
 
 The full signature is `check_overlaps(scale_factor=1.0, *, material_tags=None,
@@ -103,11 +99,10 @@ overlapping pair.
 
 ## How long it takes
 
-Each pair costs from well under a second (boxes and other simple shapes) to
-over an hour (large imported B-spline solids that touch). GEOUNED's 153-solid
-`SCDR.stp` takes 26 s for its 522 pairs. On a 108-solid imported model, 1,408 pairs
-survive the bounding-box cull, disjoint pairs take about 15 s each, and one
-pair of touching solids took 1 h 44 min. To spend that time where it matters:
+A pair of boxes or other simple shapes takes well under a second. Large imported
+B-spline solids take far longer, most of all where they touch, and the number of
+pairs grows quickly with the number of solids. To spend the time where it
+matters:
 
 <!--pytest-codeblocks:skip-->
 ```python

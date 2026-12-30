@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Installation &#8212; cad_to_dagmc 0.16.1 documentation</title>
+    <title>Installation &#8212; cad_to_dagmc 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="_static/documentation_options.js?v=325ed0a7"></script>
+    <script src="_static/documentation_options.js?v=a6265e49"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/thebelab-helper.js"></script>
@@ -61,7 +61,7 @@
     <link rel="prev" title="CAD to DAGMC" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="_static/searchtools.js"></script>
@@ -190,8 +190,8 @@
       
     
     
-    <img src="_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
-    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
+    <img src="_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.17.0 documentation - Home"/>
+    <img src="_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.17.0 documentation - Home"/>
   
   
 </a></div>
@@ -228,7 +228,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Meshing</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="meshing/index.html">Meshing Backends</a></li>
-<li class="toctree-l1"><a class="reference internal" href="meshing/cad_to_dagmc_mesher_backend.html">cad-to-dagmc-mesher Backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="meshing/transport_mesher_backend.html">transport-mesher Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="meshing/gmsh_backend.html">Gmsh Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="meshing/mesh_sizing.html">Per-Volume Mesh Sizing</a></li>
 </ul>
@@ -439,7 +439,7 @@
 <h1>Installation<a class="headerlink" href="#installation" title="Link to this heading">#</a></h1>
 <p>cad_to_dagmc is on <a class="reference external" href="https://pypi.org/project/cad_to_dagmc/">PyPI</a> and
 <a class="reference external" href="https://anaconda.org/conda-forge/cad_to_dagmc">conda-forge</a>. Installing with
-pip also brings cad-to-dagmc-mesher, the default meshing backend, which is not
+pip also brings transport-mesher, the default meshing backend, which is not
 on conda-forge.</p>
 <section id="install-with-pip">
 <h2>Install with pip<a class="headerlink" href="#install-with-pip" title="Link to this heading">#</a></h2>
@@ -457,7 +457,7 @@ conda<span class="w"> </span>install<span class="w"> </span>-y<span class="w"> <
 </pre></div>
 </div>
 <p>The same commands work with mamba, which resolves environments faster. To add
-cad-to-dagmc-mesher, see <a class="reference internal" href="#optional-packages">Optional packages</a>.</p>
+transport-mesher, see <a class="reference internal" href="#optional-packages">Optional packages</a>.</p>
 </section>
 <section id="optional-packages">
 <h2>Optional packages<a class="headerlink" href="#optional-packages" title="Link to this heading">#</a></h2>
@@ -470,10 +470,10 @@ cad-to-dagmc-mesher, see <a class="reference internal" href="#optional-packages"
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="meshing/cad_to_dagmc_mesher_backend.html"><span class="std std-doc">cad-to-dagmc-mesher</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="meshing/transport_mesher_backend.html"><span class="std std-doc">transport-mesher</span></a></p></td>
 <td><p>the default meshing backend and <code class="docutils literal notranslate"><span class="pre">check_overlaps()</span></code></p></td>
 <td><p>installed as a dependency</p></td>
-<td><p>not on conda-forge, but <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">cad-to-dagmc-mesher</span></code> works in the conda environment</p></td>
+<td><p>not on conda-forge, but <code class="docutils literal notranslate"><span class="pre">pip</span> <span class="pre">install</span> <span class="pre">transport-mesher</span></code> works in the conda environment</p></td>
 </tr>
 <tr class="row-odd"><td><p>pymoab</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">h5m_backend=&quot;pymoab&quot;</span></code></p></td>
@@ -483,10 +483,10 @@ cad-to-dagmc-mesher, see <a class="reference internal" href="#optional-packages"
 </tbody>
 </table>
 </div>
-<p>If cad-to-dagmc-mesher is not installed, <code class="docutils literal notranslate"><span class="pre">export_dagmc_h5m_file</span></code> with no meshing
+<p>If transport-mesher is not installed, <code class="docutils literal notranslate"><span class="pre">export_dagmc_h5m_file</span></code> with no meshing
 arguments falls back to the Gmsh backend and warns. Asking for the mesher, with
-<code class="docutils literal notranslate"><span class="pre">meshing_backend=&quot;cad-to-dagmc-mesher&quot;</span></code> or one of its arguments such as
-<code class="docutils literal notranslate"><span class="pre">tolerance</span></code> or <code class="docutils literal notranslate"><span class="pre">target_edge_length</span></code>, raises <code class="docutils literal notranslate"><span class="pre">CadToDagmcMesherNotFoundError</span></code>, and
+<code class="docutils literal notranslate"><span class="pre">meshing_backend=&quot;transport-mesher&quot;</span></code> or one of its arguments such as
+<code class="docutils literal notranslate"><span class="pre">tolerance</span></code> or <code class="docutils literal notranslate"><span class="pre">target_edge_length</span></code>, raises <code class="docutils literal notranslate"><span class="pre">TransportMesherNotFoundError</span></code>, and
 so does <code class="docutils literal notranslate"><span class="pre">check_overlaps()</span></code>.</p>
 <p>The default h5py h5m backend does not need MOAB, so pymoab is only needed for
 <code class="docutils literal notranslate"><span class="pre">h5m_backend=&quot;pymoab&quot;</span></code>. It is not on PyPI, which is why the pip command uses an

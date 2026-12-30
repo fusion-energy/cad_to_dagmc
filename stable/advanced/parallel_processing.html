@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Parallel Processing &#8212; cad_to_dagmc 0.16.1 documentation</title>
+    <title>Parallel Processing &#8212; cad_to_dagmc 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=325ed0a7"></script>
+    <script src="../_static/documentation_options.js?v=a6265e49"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/thebelab-helper.js"></script>
@@ -61,7 +61,7 @@
     <link rel="prev" title="Implicit Complement" href="implicit_complement.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -190,8 +190,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
-    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.17.0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.17.0 documentation - Home"/>
   
   
 </a></div>
@@ -228,7 +228,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Meshing</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../meshing/index.html">Meshing Backends</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../meshing/cad_to_dagmc_mesher_backend.html">cad-to-dagmc-mesher Backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meshing/transport_mesher_backend.html">transport-mesher Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../meshing/gmsh_backend.html">Gmsh Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../meshing/mesh_sizing.html">Per-Volume Mesh Sizing</a></li>
 </ul>
@@ -421,7 +421,7 @@
             <nav aria-label="Page">
                 <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-imprinting-threads">Limiting Imprinting Threads</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-cad-to-dagmc-mesher-meshing-threads">Limiting cad-to-dagmc-mesher Meshing Threads</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-transport-mesher-meshing-threads">Limiting transport-mesher Meshing Threads</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-gmsh-threads">Limiting Gmsh Threads</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-cadquery-threads">Limiting CadQuery Threads</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#see-also">See Also</a></li>
@@ -448,11 +448,11 @@ grows with its thread count. Each step has its own limit:</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p>Imprinting (OpenCASCADE)</p></td>
+<tr class="row-even"><td><p>Imprinting</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">imprint_threads</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>: every logical processor</p></td>
 </tr>
-<tr class="row-odd"><td><p>Meshing with cad-to-dagmc-mesher</p></td>
+<tr class="row-odd"><td><p>Meshing with transport-mesher</p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">mesh_threads</span></code></p></td>
 <td><p><code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code>: every logical processor, unless <code class="docutils literal notranslate"><span class="pre">RAYON_NUM_THREADS</span></code> is set</p></td>
 </tr>
@@ -480,7 +480,7 @@ memory.</p>
 <span class="n">model</span><span class="o">.</span><span class="n">add_cadquery_object</span><span class="p">(</span><span class="n">box</span><span class="p">,</span> <span class="n">material_tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"steel"</span><span class="p">])</span>
 <span class="n">model</span><span class="o">.</span><span class="n">add_cadquery_object</span><span class="p">(</span><span class="n">lid</span><span class="p">,</span> <span class="n">material_tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"copper"</span><span class="p">])</span>
 
-<span class="c1"># cad-to-dagmc-mesher backend, the default</span>
+<span class="c1"># transport-mesher backend, the default</span>
 <span class="n">model</span><span class="o">.</span><span class="n">export_dagmc_h5m_file</span><span class="p">(</span>
     <span class="n">filename</span><span class="o">=</span><span class="s2">"dagmc.h5m"</span><span class="p">,</span>
     <span class="n">imprint_threads</span><span class="o">=</span><span class="mi">4</span><span class="p">,</span>
@@ -498,9 +498,10 @@ memory.</p>
 </div>
 <section id="limiting-imprinting-threads">
 <h2>Limiting Imprinting Threads<a class="headerlink" href="#limiting-imprinting-threads" title="Link to this heading">#</a></h2>
-<p>Imprinting is usually the step that needs the most memory. <code class="docutils literal notranslate"><span class="pre">imprint_threads</span></code>
-sets the size of the OpenCASCADE thread pool for the imprint only, with either
-meshing backend:</p>
+<p><code class="docutils literal notranslate"><span class="pre">imprint_threads</span></code> limits the imprint only, with either meshing backend. For the
+Gmsh backend CadQuery imprints, usually the step that needs the most memory, and
+<code class="docutils literal notranslate"><span class="pre">imprint_threads</span></code> sets the size of the OpenCASCADE thread pool. The
+transport-mesher backend imprints by itself, on threads of its own:</p>
 <!--pytest-codeblocks:skip-->
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="n">model</span><span class="o">.</span><span class="n">export_dagmc_h5m_file</span><span class="p">(</span>
     <span class="n">filename</span><span class="o">=</span><span class="s2">"dagmc.h5m"</span><span class="p">,</span>
@@ -510,12 +511,13 @@ meshing backend:</p>
 </div>
 <p>It takes <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> (the default) or a positive int. <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> asks for every
 logical processor, even if you limited the pool earlier with <code class="docutils literal notranslate"><span class="pre">setThreads</span></code>. The
-previous pool size is restored after the imprint, including when it raises.
+previous pool size is restored after the imprint, including when it raises. The
+transport-mesher backend does not use or change that pool.
 <a class="reference internal" href="imprinting.html"><span class="std std-doc">Imprinting</span></a> covers the imprint itself.</p>
 </section>
-<section id="limiting-cad-to-dagmc-mesher-meshing-threads">
-<h2>Limiting cad-to-dagmc-mesher Meshing Threads<a class="headerlink" href="#limiting-cad-to-dagmc-mesher-meshing-threads" title="Link to this heading">#</a></h2>
-<p>After the imprint, the cad-to-dagmc-mesher backend meshes in parallel: the
+<section id="limiting-transport-mesher-meshing-threads">
+<h2>Limiting transport-mesher Meshing Threads<a class="headerlink" href="#limiting-transport-mesher-meshing-threads" title="Link to this heading">#</a></h2>
+<p>After the imprint, the transport-mesher backend meshes in parallel: the
 surface triangulation, the edge discretisation, merging and repair, the mesh
 checks and any tetrahedral meshing. <code class="docutils literal notranslate"><span class="pre">mesh_threads</span></code> runs all of that on a pool
 of the given size. It takes <code class="docutils literal notranslate"><span class="pre">&quot;all&quot;</span></code> (the default) or a positive int, and the
@@ -540,7 +542,7 @@ Pass <code class="docutils literal notranslate"><span class="pre">threads</span>
 <section id="limiting-cadquery-threads">
 <h2>Limiting CadQuery Threads<a class="headerlink" href="#limiting-cadquery-threads" title="Link to this heading">#</a></h2>
 <p>Your own CadQuery operations, such as the booleans that build a model, run on
-the same OpenCASCADE pool as the imprint. <code class="docutils literal notranslate"><span class="pre">setThreads</span></code> sets its size until you
+the same OpenCASCADE pool as the Gmsh backend’s imprint. <code class="docutils literal notranslate"><span class="pre">setThreads</span></code> sets its size until you
 change it again:</p>
 <!--pytest-codeblocks:skip-->
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">cadquery.occ_impl.shapes</span><span class="w"> </span><span class="kn">import</span> <span class="n">setThreads</span>
@@ -555,7 +557,7 @@ controls. <code class="docutils literal notranslate"><span class="pre">OMP_NUM_T
 <h2>See Also<a class="headerlink" href="#see-also" title="Link to this heading">#</a></h2>
 <ul class="simple">
 <li><p><a class="reference internal" href="imprinting.html"><span class="std std-doc">Imprinting</span></a>: what the imprint does and how to configure it</p></li>
-<li><p><a class="reference internal" href="../meshing/cad_to_dagmc_mesher_backend.html"><span class="std std-doc">cad-to-dagmc-mesher Backend</span></a>: the mesher’s other arguments</p></li>
+<li><p><a class="reference internal" href="../meshing/transport_mesher_backend.html"><span class="std std-doc">transport-mesher Backend</span></a>: the mesher’s other arguments</p></li>
 <li><p><a class="reference internal" href="../meshing/gmsh_backend.html"><span class="std std-doc">Gmsh Backend</span></a>: the other Gmsh arguments</p></li>
 </ul>
 </section>
@@ -609,7 +611,7 @@ controls. <code class="docutils literal notranslate"><span class="pre">OMP_NUM_T
   <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
     <ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-imprinting-threads">Limiting Imprinting Threads</a></li>
-<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-cad-to-dagmc-mesher-meshing-threads">Limiting cad-to-dagmc-mesher Meshing Threads</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-transport-mesher-meshing-threads">Limiting transport-mesher Meshing Threads</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-gmsh-threads">Limiting Gmsh Threads</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#limiting-cadquery-threads">Limiting CadQuery Threads</a></li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#see-also">See Also</a></li>

@@ -6,7 +6,7 @@ OpenMC scores an unstructured mesh tally on the tetrahedra, independently of the
 
 ## Basic Usage
 
-With the default cad-to-dagmc-mesher backend, pass `tet_volumes` and `target_edge_length`, and name the VTK file with `umesh_filename` (default `umesh.vtk`):
+With the default transport-mesher backend, pass `tet_volumes` and `target_edge_length`, and name the VTK file with `umesh_filename` (default `umesh.vtk`):
 
 ```python
 import cadquery as cq
@@ -35,7 +35,7 @@ Given `tet_volumes` and `target_edge_length`, the call returns a `(dagmc_filenam
 
 For each volume in `tet_volumes` the surface is remeshed at a size based on `target_edge_length`. That surface is written to the h5m file and is also the boundary of the tetrahedra. The volume mesher may split some of its triangles, and on strongly curved faces the tetrahedra can deviate locally from it by up to the chordal error at the tetrahedron edge length. Volumes not in `tet_volumes` keep the curvature-adaptive surface mesh and get no tetrahedra.
 
-`tolerance` and `angular_tolerance` have no effect when every volume is in `tet_volumes`. When some volumes are left out, the two tolerances also size the surfaces of the filled volumes, and so their tetrahedra. The backend's arguments are listed under [cad-to-dagmc-mesher Parameters](../meshing/cad_to_dagmc_mesher_backend.md#parameters).
+`tolerance` and `angular_tolerance` have no effect when every volume is in `tet_volumes`. When some volumes are left out, the two tolerances also size the surfaces of the filled volumes, and so their tetrahedra. The backend's arguments are listed under [transport-mesher Parameters](../meshing/transport_mesher_backend.md#parameters).
 
 ## Using the Gmsh Backend
 

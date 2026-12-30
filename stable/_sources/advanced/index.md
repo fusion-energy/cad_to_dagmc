@@ -35,7 +35,7 @@ model.export_dagmc_h5m_file(
 | `imprint=False` | Solids that do not touch (this also skips the overlap checks that come with the imprint). A single solid is never imprinted anyway. |
 | `imprint=False` with a BREP | Geometry you [imprinted yourself](imprinting.md#meshing-geometry-you-imprinted-yourself) |
 | `imprint_threads=1` | Imprinting runs out of RAM on a large model |
-| `mesh_threads=4` | cad-to-dagmc-mesher meshing runs out of RAM on a large model |
+| `mesh_threads=4` | transport-mesher meshing runs out of RAM on a large model |
 | `implicit_complement_material_tag` | The space between and around the volumes is not vacuum (air, water) |
 | `h5m_backend="pymoab"` | Write the file with MOAB's own library (needs pymoab) |
 | `method="in memory"` | Large geometry on the Gmsh backend, when Gmsh and CadQuery use the same OpenCASCADE version. Passing `method` selects the Gmsh backend. |

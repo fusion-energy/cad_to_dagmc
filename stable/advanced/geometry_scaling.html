@@ -8,7 +8,7 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
-    <title>Geometry Scaling &#8212; cad_to_dagmc 0.16.1 documentation</title>
+    <title>Geometry Scaling &#8212; cad_to_dagmc 0.17.0 documentation</title>
   
   
   
@@ -44,7 +44,7 @@
   <link rel="preload" as="script" href="../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../_static/documentation_options.js?v=325ed0a7"></script>
+    <script src="../_static/documentation_options.js?v=a6265e49"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/thebelab-helper.js"></script>
@@ -61,7 +61,7 @@
     <link rel="prev" title="Advanced Options" href="index.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../_static/searchtools.js"></script>
@@ -190,8 +190,8 @@
       
     
     
-    <img src="../_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
-    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.17.0 documentation - Home"/>
+    <img src="../_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.17.0 documentation - Home"/>
   
   
 </a></div>
@@ -228,7 +228,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Meshing</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../meshing/index.html">Meshing Backends</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../meshing/cad_to_dagmc_mesher_backend.html">cad-to-dagmc-mesher Backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meshing/transport_mesher_backend.html">transport-mesher Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../meshing/gmsh_backend.html">Gmsh Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../meshing/mesh_sizing.html">Per-Volume Mesh Sizing</a></li>
 </ul>
@@ -550,7 +550,7 @@ added with.</p>
 <h2>Mesh Size and Scaling<a class="headerlink" href="#mesh-size-and-scaling" title="Link to this heading">#</a></h2>
 <p>The geometry is scaled before it is meshed, so every linear sizing argument is
 in the units of the scaled geometry. On the Gmsh backend these are
-<code class="docutils literal notranslate"><span class="pre">min_mesh_size</span></code>, <code class="docutils literal notranslate"><span class="pre">max_mesh_size</span></code> and <code class="docutils literal notranslate"><span class="pre">set_size</span></code>. On the cad-to-dagmc-mesher
+<code class="docutils literal notranslate"><span class="pre">min_mesh_size</span></code>, <code class="docutils literal notranslate"><span class="pre">max_mesh_size</span></code> and <code class="docutils literal notranslate"><span class="pre">set_size</span></code>. On the transport-mesher
 backend they are <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> and <code class="docutils literal notranslate"><span class="pre">target_edge_length</span></code>. <code class="docutils literal notranslate"><span class="pre">angular_tolerance</span></code> is
 an angle, in radians, and does not change with scaling.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">scale_factor=100</span></code> (a model built in metres), the default <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> of
@@ -564,7 +564,7 @@ not fit in RAM. Scale the sizes along with the geometry.</p>
 <span class="n">model</span> <span class="o">=</span> <span class="n">CadToDagmc</span><span class="p">()</span>
 <span class="n">model</span><span class="o">.</span><span class="n">add_cadquery_object</span><span class="p">(</span><span class="n">cq</span><span class="o">.</span><span class="n">Workplane</span><span class="p">()</span><span class="o">.</span><span class="n">sphere</span><span class="p">(</span><span class="mi">100</span><span class="p">),</span> <span class="n">material_tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"steel"</span><span class="p">])</span>  <span class="c1"># mm</span>
 
-<span class="c1"># cad-to-dagmc-mesher backend: a 0.1 cm (1 mm) chordal deflection</span>
+<span class="c1"># transport-mesher backend: a 0.1 cm (1 mm) chordal deflection</span>
 <span class="n">model</span><span class="o">.</span><span class="n">export_dagmc_h5m_file</span><span class="p">(</span><span class="n">filename</span><span class="o">=</span><span class="s2">"mesher.h5m"</span><span class="p">,</span> <span class="n">scale_factor</span><span class="o">=</span><span class="mf">0.1</span><span class="p">,</span> <span class="n">tolerance</span><span class="o">=</span><span class="mf">0.1</span><span class="p">)</span>
 
 <span class="c1"># Gmsh backend: elements between 0.5 cm and 2 cm</span>

@@ -7,7 +7,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>cad_to_dagmc.core &#8212; cad_to_dagmc 0.16.1 documentation</title>
+    <title>cad_to_dagmc.core &#8212; cad_to_dagmc 0.17.0 documentation</title>
   
   
   
@@ -43,7 +43,7 @@
   <link rel="preload" as="script" href="../../_static/scripts/bootstrap.js?digest=90905a2f556bf617f1a9" />
 <link rel="preload" as="script" href="../../_static/scripts/pydata-sphinx-theme.js?digest=90905a2f556bf617f1a9" />
 
-    <script src="../../_static/documentation_options.js?v=325ed0a7"></script>
+    <script src="../../_static/documentation_options.js?v=a6265e49"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/thebelab-helper.js"></script>
@@ -58,7 +58,7 @@
     <link rel="search" title="Search" href="../../search.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
-  <meta name="docsearch:version" content="0.16.1" />
+  <meta name="docsearch:version" content="0.17.0" />
   
     
     <script src="../../_static/searchtools.js"></script>
@@ -185,8 +185,8 @@
       
     
     
-    <img src="../../_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
-    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.16.1 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-light" alt="cad_to_dagmc 0.17.0 documentation - Home"/>
+    <img src="../../_static/logo.png" class="logo__image only-dark pst-js-only" alt="cad_to_dagmc 0.17.0 documentation - Home"/>
   
   
 </a></div>
@@ -223,7 +223,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Meshing</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../../meshing/index.html">Meshing Backends</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../../meshing/cad_to_dagmc_mesher_backend.html">cad-to-dagmc-mesher Backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../../meshing/transport_mesher_backend.html">transport-mesher Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../meshing/gmsh_backend.html">Gmsh Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../../meshing/mesh_sizing.html">Per-Volume Mesh Sizing</a></li>
 </ul>
@@ -395,7 +395,7 @@
 
 <span class="kn">from</span><span class="w"> </span><span class="nn">cad_to_dagmc</span><span class="w"> </span><span class="kn">import</span> <span class="n">__version__</span>
 
-<span class="c1"># cad-to-dagmc-mesher surface tolerances when the caller sets none: the chordal</span>
+<span class="c1"># transport-mesher surface tolerances when the caller sets none: the chordal</span>
 <span class="c1"># deflection in cm (after scale_factor) and the angular deflection in</span>
 <span class="c1"># radians. On large imported B-spline models they kept the worst solid's volume</span>
 <span class="c1"># within 0.2% and lost no particles, while an angular tolerance of 0.5 let a</span>
@@ -425,19 +425,19 @@
 
 
 
-<div class="viewcode-block" id="CadToDagmcMesherNotFoundError">
-<a class="viewcode-back" href="../../api.html#cad_to_dagmc.CadToDagmcMesherNotFoundError">[docs]</a>
-<span class="k">class</span><span class="w"> </span><span class="nc">CadToDagmcMesherNotFoundError</span><span class="p">(</span><span class="ne">ImportError</span><span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Raised when cad-to-dagmc-mesher is not installed but its backend is requested."""</span>
+<div class="viewcode-block" id="TransportMesherNotFoundError">
+<a class="viewcode-back" href="../../api.html#cad_to_dagmc.TransportMesherNotFoundError">[docs]</a>
+<span class="k">class</span><span class="w"> </span><span class="nc">TransportMesherNotFoundError</span><span class="p">(</span><span class="ne">ImportError</span><span class="p">):</span>
+<span class="w">    </span><span class="sd">"""Raised when transport-mesher is not installed but its backend is requested."""</span>
 
     <span class="k">def</span><span class="w"> </span><span class="fm">__init__</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">message</span><span class="o">=</span><span class="kc">None</span><span class="p">):</span>
         <span class="k">if</span> <span class="n">message</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="n">message</span> <span class="o">=</span> <span class="p">(</span>
-                <span class="s2">"cad-to-dagmc-mesher is not installed. It is not available on "</span>
+                <span class="s2">"transport-mesher is not installed. It is not available on "</span>
                 <span class="s2">"conda-forge so it cannot be included as a dependency of the "</span>
                 <span class="s2">"cad-to-dagmc conda package.</span><span class="se">\n\n</span><span class="s2">"</span>
                 <span class="s2">"Install it with pip, which works alongside a conda installation:</span><span class="se">\n</span><span class="s2">"</span>
-                <span class="s2">"  pip install cad-to-dagmc-mesher</span><span class="se">\n\n</span><span class="s2">"</span>
+                <span class="s2">"  pip install transport-mesher</span><span class="se">\n\n</span><span class="s2">"</span>
                 <span class="s2">"Alternatively, use the gmsh meshing backend, which is always "</span>
                 <span class="s2">"available:</span><span class="se">\n</span><span class="s2">"</span>
                 <span class="s2">"  export_dagmc_h5m_file(..., meshing_backend='gmsh')"</span>
@@ -446,9 +446,15 @@
 
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_cad_to_dagmc_mesher_is_available</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Return True when the cad-to-dagmc-mesher package can be imported."""</span>
-    <span class="k">return</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"cad_to_dagmc_mesher"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
+<span class="c1"># The names of the class and of the backend when the package was</span>
+<span class="c1"># cad-to-dagmc-mesher, which scripts may still use.</span>
+<span class="n">CadToDagmcMesherNotFoundError</span> <span class="o">=</span> <span class="n">TransportMesherNotFoundError</span>
+<span class="n">_RENAMED_BACKENDS</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"cad-to-dagmc-mesher"</span><span class="p">:</span> <span class="s2">"transport-mesher"</span><span class="p">}</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_transport_mesher_is_available</span><span class="p">()</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Return True when the transport-mesher package can be imported."""</span>
+    <span class="k">return</span> <span class="n">importlib</span><span class="o">.</span><span class="n">util</span><span class="o">.</span><span class="n">find_spec</span><span class="p">(</span><span class="s2">"transport_mesher"</span><span class="p">)</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span>
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">write_vtk</span><span class="p">(</span><span class="n">filename</span><span class="p">,</span> <span class="n">vertices</span><span class="p">,</span> <span class="n">tetrahedra</span><span class="p">):</span>
@@ -492,7 +498,7 @@
 <span class="k">def</span><span class="w"> </span><span class="nf">combine_tet_meshes</span><span class="p">(</span><span class="n">tet_data</span><span class="p">):</span>
 <span class="w">    </span><span class="sd">"""Combine per-solid tetrahedral meshes into a single mesh.</span>
 
-<span class="sd">    ``cad_to_dagmc_mesher.cad.mesh_assembly`` returns a ``tet_data`` dict</span>
+<span class="sd">    ``transport_mesher.cad.mesh_assembly`` returns a ``tet_data`` dict</span>
 <span class="sd">    mapping ``solid_id`` to ``{"vertices": (n, 3) array, "tetrahedra":</span>
 <span class="sd">    (m, 4) array, ...}`` where each solid's tetrahedra index into that</span>
 <span class="sd">    solid's own vertex list. To write a single unstructured grid the vertex</span>
@@ -569,7 +575,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">resolve_mesh_threads</span><span class="p">(</span><span class="n">mesh_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"all"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"all"</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Validate the cad-to-dagmc-mesher meshing thread count.</span>
+<span class="w">    </span><span class="sd">"""Validate the transport-mesher meshing thread count.</span>
 
 <span class="sd">    It is passed to the mesher as given, so this only raises for a value that</span>
 <span class="sd">    is neither ``"all"`` nor a positive int, before any work is done.</span>
@@ -595,7 +601,7 @@
 
 
 <span class="k">def</span><span class="w"> </span><span class="nf">_resolve_glue</span><span class="p">(</span><span class="n">glue</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">    </span><span class="sd">"""Validate the glue mode, matching cad-to-dagmc-mesher."""</span>
+<span class="w">    </span><span class="sd">"""Validate the glue mode, matching transport-mesher."""</span>
     <span class="k">if</span> <span class="n">glue</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"partial"</span><span class="p">,</span> <span class="s2">"full"</span><span class="p">,</span> <span class="kc">None</span><span class="p">):</span>
         <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
             <span class="sa">f</span><span class="s2">"imprint must be 'partial', 'full' or None, got </span><span class="si">{</span><span class="n">glue</span><span class="si">!r}</span><span class="s2">"</span>
@@ -1969,9 +1975,6 @@
         <span class="c1"># The solids given to add_cadquery_object, before scaling, so that a</span>
         <span class="c1"># solid added again by a later call is caught as an overlap</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_added_solids</span><span class="p">:</span> <span class="nb">set</span><span class="p">[</span><span class="n">cq</span><span class="o">.</span><span class="n">Shape</span><span class="p">]</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
-        <span class="c1"># The cad-to-dagmc-mesher refinement report from the last export, or</span>
-        <span class="c1"># None when no refinement ran.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">refinement</span> <span class="o">=</span> <span class="kc">None</span>
 
 <div class="viewcode-block" id="CadToDagmc.add_stp_file">
 <a class="viewcode-back" href="../../api.html#cad_to_dagmc.CadToDagmc.add_stp_file">[docs]</a>
@@ -2139,10 +2142,11 @@
 <span class="sd">        the material they share: how much, where, and whether it is a thin</span>
 <span class="sd">        layer along a contact surface. Run it on CAD you have not checked</span>
 <span class="sd">        before exporting. Exporting does not run it, because on a large model it</span>
-<span class="sd">        can take hours; the overlap checks exporting does run cost nothing but</span>
-<span class="sd">        do not see every overlap (two intersecting spheres, for instance).</span>
+<span class="sd">        can take long; the overlap checks exporting does run see what the</span>
+<span class="sd">        imprint and the mesh show, which may miss an overlap thinner than the</span>
+<span class="sd">        tolerance.</span>
 
-<span class="sd">        Needs cad-to-dagmc-mesher.</span>
+<span class="sd">        Needs transport-mesher.</span>
 
 <span class="sd">        Args:</span>
 <span class="sd">            scale_factor: the scale_factor you will export with, so the volumes</span>
@@ -2163,9 +2167,9 @@
 <span class="sd">            overlaps; ``print(report)`` gives the details and what to do.</span>
 <span class="sd">        """</span>
         <span class="k">try</span><span class="p">:</span>
-            <span class="kn">from</span><span class="w"> </span><span class="nn">cad_to_dagmc_mesher.cad</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_cad_overlaps</span>
+            <span class="kn">from</span><span class="w"> </span><span class="nn">transport_mesher.cad</span><span class="w"> </span><span class="kn">import</span> <span class="n">check_cad_overlaps</span>
         <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-            <span class="k">raise</span> <span class="n">CadToDagmcMesherNotFoundError</span><span class="p">()</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+            <span class="k">raise</span> <span class="n">TransportMesherNotFoundError</span><span class="p">()</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 
         <span class="c1"># Named as the report should read, so the progress lines printed as it</span>
         <span class="c1"># runs and the report it returns both say 'steel (solid 0)'.</span>
@@ -2221,11 +2225,11 @@
 <span class="sd">        library="moab").</span>
 
 <span class="sd">        The mesh can be produced either with gmsh or with the</span>
-<span class="sd">        cad-to-dagmc-mesher backend. The gmsh backend uses the min/max mesh</span>
-<span class="sd">        size and set_size arguments, while the cad-to-dagmc-mesher backend</span>
+<span class="sd">        transport-mesher backend. The gmsh backend uses the min/max mesh</span>
+<span class="sd">        size and set_size arguments, while the transport-mesher backend</span>
 <span class="sd">        uses target_edge_length (and optionally tet_volumes) to control the</span>
 <span class="sd">        tetrahedra. gmsh is used unless meshing_backend or one of the</span>
-<span class="sd">        cad-to-dagmc-mesher specific arguments is provided.</span>
+<span class="sd">        transport-mesher specific arguments is provided.</span>
 
 <span class="sd">        Parameters:</span>
 <span class="sd">        -----------</span>
@@ -2258,17 +2262,18 @@
 <span class="sd">                the geometry to cm for use in neutronics.</span>
 <span class="sd">            imprint: "partial" (default) for non-overlapping contact, "full" for</span>
 <span class="sd">                exactly coincident whole faces, None to imprint without glue, or</span>
-<span class="sd">                False to skip imprinting entirely. None does not mean the default.</span>
-<span class="sd">                CadQuery 2.8.0 supports only partial glue; other modes raise</span>
-<span class="sd">                RuntimeError before imprinting multiple solids. A single solid</span>
-<span class="sd">                skips imprinting, but arguments are always validated. True,</span>
-<span class="sd">                integers, and dictionaries are not accepted.</span>
+<span class="sd">                False to skip imprinting entirely, which keeps the faces that</span>
+<span class="sd">                solids already share. None does not mean the default.</span>
+<span class="sd">                With the gmsh backend, CadQuery 2.8.0 supports only partial glue;</span>
+<span class="sd">                other modes raise RuntimeError before imprinting multiple solids.</span>
+<span class="sd">                A single solid skips imprinting, but arguments are always</span>
+<span class="sd">                validated. True, integers, and dictionaries are not accepted.</span>
 <span class="sd">            imprint_threads: keyword-only thread limit for imprinting: "all"</span>
-<span class="sd">                (default, all OCC logical processors) or a positive int.</span>
+<span class="sd">                (default, all logical processors) or a positive int.</span>
 <span class="sd">                Fewer threads reduce peak RAM at the cost of speed. The previous</span>
 <span class="sd">                OCC pool is restored before meshing, including after errors.</span>
 <span class="sd">                Validated even when imprint=False; independent of Gmsh threads.</span>
-<span class="sd">            mesh_threads: keyword-only thread count for the cad-to-dagmc-mesher</span>
+<span class="sd">            mesh_threads: keyword-only thread count for the transport-mesher</span>
 <span class="sd">                meshing that follows the imprint: "all" (default) or a positive</span>
 <span class="sd">                int. Fewer threads reduce peak RAM at the cost of speed, and</span>
 <span class="sd">                give the same mesh. Validated with any backend; the gmsh</span>
@@ -2282,17 +2287,17 @@
 <span class="sd">            threads: the number of threads for Gmsh to use. 0 uses all</span>
 <span class="sd">                available cores (default), 1 uses a single thread.</span>
 <span class="sd">            meshing_backend: the backend used to generate the tetrahedra, either</span>
-<span class="sd">                "gmsh" or "cad-to-dagmc-mesher". If not set, the backend is</span>
-<span class="sd">                auto-selected: "cad-to-dagmc-mesher" when target_edge_length or</span>
+<span class="sd">                "gmsh" or "transport-mesher". If not set, the backend is</span>
+<span class="sd">                auto-selected: "transport-mesher" when target_edge_length or</span>
 <span class="sd">                tet_volumes is provided, otherwise "gmsh".</span>
 <span class="sd">            target_edge_length: the target tetrahedron edge length used by the</span>
-<span class="sd">                cad-to-dagmc-mesher backend. Required when meshing_backend is</span>
-<span class="sd">                "cad-to-dagmc-mesher".</span>
+<span class="sd">                transport-mesher backend. Required when meshing_backend is</span>
+<span class="sd">                "transport-mesher".</span>
 <span class="sd">            tet_volumes: an iterable of material tag names identifying which</span>
 <span class="sd">                volumes to fill with tetrahedra when using the</span>
-<span class="sd">                cad-to-dagmc-mesher backend. Defaults to all volumes.</span>
+<span class="sd">                transport-mesher backend. Defaults to all volumes.</span>
 <span class="sd">            tolerance: linear deflection tolerance for the surface mesh, used by</span>
-<span class="sd">                the cad-to-dagmc-mesher backend. This is in the units of the</span>
+<span class="sd">                the transport-mesher backend. This is in the units of the</span>
 <span class="sd">                SCALED geometry, since scale_factor is applied before meshing,</span>
 <span class="sd">                so scale it alongside scale_factor. The 0.5 default is a 5 mm</span>
 <span class="sd">                deflection when the scaled geometry is in cm. A small tolerance</span>
@@ -2300,7 +2305,7 @@
 <span class="sd">                memory. The same applies to min_mesh_size/max_mesh_size/set_size</span>
 <span class="sd">                for the gmsh backend.</span>
 <span class="sd">            angular_tolerance: angular deflection tolerance for the surface mesh,</span>
-<span class="sd">                used by the cad-to-dagmc-mesher backend. An angle, so unaffected</span>
+<span class="sd">                used by the transport-mesher backend. An angle, so unaffected</span>
 <span class="sd">                by scale_factor.</span>
 
 
@@ -2318,22 +2323,23 @@
         <span class="n">resolved_imprint_threads</span> <span class="o">=</span> <span class="n">resolve_imprint</span><span class="p">(</span><span class="n">imprint</span><span class="p">,</span> <span class="n">imprint_threads</span><span class="p">)</span>
         <span class="n">resolve_mesh_threads</span><span class="p">(</span><span class="n">mesh_threads</span><span class="p">)</span>
 
+        <span class="n">meshing_backend</span> <span class="o">=</span> <span class="n">_RENAMED_BACKENDS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">meshing_backend</span><span class="p">,</span> <span class="n">meshing_backend</span><span class="p">)</span>
         <span class="k">if</span> <span class="n">meshing_backend</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># Auto-select the backend: the tet arguments are specific to</span>
-            <span class="c1"># cad-to-dagmc-mesher, everything else defaults to gmsh.</span>
+            <span class="c1"># transport-mesher, everything else defaults to gmsh.</span>
             <span class="k">if</span> <span class="n">target_edge_length</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">tet_volumes</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-                <span class="n">meshing_backend</span> <span class="o">=</span> <span class="s2">"cad-to-dagmc-mesher"</span>
+                <span class="n">meshing_backend</span> <span class="o">=</span> <span class="s2">"transport-mesher"</span>
             <span class="k">else</span><span class="p">:</span>
                 <span class="n">meshing_backend</span> <span class="o">=</span> <span class="s2">"gmsh"</span>
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Using meshing backend: </span><span class="si">{</span><span class="n">meshing_backend</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">meshing_backend</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"gmsh"</span><span class="p">,</span> <span class="s2">"cad-to-dagmc-mesher"</span><span class="p">):</span>
+        <span class="k">if</span> <span class="n">meshing_backend</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">"gmsh"</span><span class="p">,</span> <span class="s2">"transport-mesher"</span><span class="p">):</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s1">'meshing_backend "</span><span class="si">{</span><span class="n">meshing_backend</span><span class="si">}</span><span class="s1">" not supported. '</span>
-                <span class="s1">'Available options are "gmsh" or "cad-to-dagmc-mesher"'</span>
+                <span class="s1">'Available options are "gmsh" or "transport-mesher"'</span>
             <span class="p">)</span>
 
-        <span class="k">if</span> <span class="n">meshing_backend</span> <span class="o">==</span> <span class="s2">"cad-to-dagmc-mesher"</span><span class="p">:</span>
+        <span class="k">if</span> <span class="n">meshing_backend</span> <span class="o">==</span> <span class="s2">"transport-mesher"</span><span class="p">:</span>
             <span class="n">unused_params</span> <span class="o">=</span> <span class="p">[]</span>
             <span class="k">if</span> <span class="n">mesh_algorithm_3d</span> <span class="o">!=</span> <span class="mi">1</span><span class="p">:</span>
                 <span class="n">unused_params</span><span class="o">.</span><span class="n">append</span><span class="p">(</span><span class="s2">"mesh_algorithm_3d"</span><span class="p">)</span>
@@ -2342,7 +2348,7 @@
             <span class="k">if</span> <span class="n">unused_params</span><span class="p">:</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                     <span class="s2">"The following parameters are ignored when using "</span>
-                    <span class="sa">f</span><span class="s2">"cad-to-dagmc-mesher backend: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unused_params</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                    <span class="sa">f</span><span class="s2">"transport-mesher backend: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unused_params</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
             <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">_export_unstructured_mesh_file_with_mesher</span><span class="p">(</span>
                 <span class="n">filename</span><span class="o">=</span><span class="n">filename</span><span class="p">,</span>
@@ -2448,16 +2454,16 @@
         <span class="n">mesh_threads</span><span class="p">:</span> <span class="nb">int</span> <span class="o">|</span> <span class="n">Literal</span><span class="p">[</span><span class="s2">"all"</span><span class="p">]</span> <span class="o">=</span> <span class="s2">"all"</span><span class="p">,</span>
         <span class="n">scale_factor</span><span class="p">:</span> <span class="nb">float</span> <span class="o">=</span> <span class="mf">1.0</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Write an unstructured .vtk volume mesh using cad-to-dagmc-mesher.</span>
+<span class="w">        </span><span class="sd">"""Write an unstructured .vtk volume mesh using transport-mesher.</span>
 
-<span class="sd">        Meshes the assembly with cad-to-dagmc-mesher, combines the per-solid</span>
+<span class="sd">        Meshes the assembly with transport-mesher, combines the per-solid</span>
 <span class="sd">        tetrahedra into a single mesh, and writes it as a legacy VTK file</span>
 <span class="sd">        readable by openmc.UnstructuredMesh(filename, library="moab").</span>
 <span class="sd">        """</span>
         <span class="k">if</span> <span class="n">target_edge_length</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="s2">"target_edge_length is required when meshing_backend is "</span>
-                <span class="s1">'"cad-to-dagmc-mesher"'</span>
+                <span class="s1">'"transport-mesher"'</span>
             <span class="p">)</span>
 
         <span class="n">assembly</span> <span class="o">=</span> <span class="n">_build_assembly</span><span class="p">(</span>
@@ -2471,7 +2477,7 @@
         <span class="k">else</span><span class="p">:</span>
             <span class="n">tet_volumes</span> <span class="o">=</span> <span class="nb">list</span><span class="p">(</span><span class="n">tet_volumes</span><span class="p">)</span>
 
-        <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">tet_data</span> <span class="o">=</span> <span class="n">_mesh_with_cad_to_dagmc_mesher</span><span class="p">(</span>
+        <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">tet_data</span> <span class="o">=</span> <span class="n">_mesh_with_transport_mesher</span><span class="p">(</span>
             <span class="n">assembly</span><span class="o">=</span><span class="n">assembly</span><span class="p">,</span>
             <span class="n">material_tags</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">material_tags</span><span class="p">,</span>
             <span class="n">tolerance</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span>
@@ -2485,7 +2491,7 @@
 
         <span class="k">if</span> <span class="ow">not</span> <span class="n">tet_data</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                <span class="s2">"cad-to-dagmc-mesher produced no tetrahedra. Check that "</span>
+                <span class="s2">"transport-mesher produced no tetrahedra. Check that "</span>
                 <span class="s2">"tet_volumes contains valid material tags and that "</span>
                 <span class="s2">"target_edge_length is set."</span>
             <span class="p">)</span>
@@ -2554,7 +2560,7 @@
 <span class="sd">                skips imprinting, but arguments are always validated. True,</span>
 <span class="sd">                integers, and dictionaries are not accepted.</span>
 <span class="sd">            imprint_threads: keyword-only thread limit for imprinting: "all"</span>
-<span class="sd">                (default, all OCC logical processors) or a positive int.</span>
+<span class="sd">                (default, all logical processors) or a positive int.</span>
 <span class="sd">                Fewer threads reduce peak RAM at the cost of speed. The previous</span>
 <span class="sd">                OCC pool is restored before meshing, including after errors.</span>
 <span class="sd">                Validated even when imprint=False; independent of Gmsh threads.</span>
@@ -2654,12 +2660,12 @@
 <span class="sd">            scale_factor: a scaling factor to apply to the geometry. All the</span>
 <span class="sd">                linear mesh sizing arguments (min_mesh_size, max_mesh_size and</span>
 <span class="sd">                set_size for gmsh, tolerance and target_edge_length for</span>
-<span class="sd">                cad-to-dagmc-mesher) are in the units of</span>
+<span class="sd">                transport-mesher) are in the units of</span>
 <span class="sd">                the SCALED geometry, so the same number means the same thing on</span>
 <span class="sd">                the output mesh whichever backend is used. For example with</span>
 <span class="sd">                scale_factor=100 (m to cm) a tolerance of 0.5 is a 5 mm</span>
 <span class="sd">                deflection. Note this means the defaults get finer, relative to</span>
-<span class="sd">                the geometry, as scale_factor grows: the cad-to-dagmc-mesher</span>
+<span class="sd">                the geometry, as scale_factor grows: the transport-mesher</span>
 <span class="sd">                tolerance default of 0.5 is a 5 mm deflection on geometry</span>
 <span class="sd">                scaled to cm, whatever the scale_factor. A small tolerance on a</span>
 <span class="sd">                large model can produce a very fine mesh and exhaust memory, so</span>
@@ -2667,17 +2673,18 @@
 <span class="sd">                unaffected by scaling.</span>
 <span class="sd">            imprint: "partial" (default) for non-overlapping contact, "full" for</span>
 <span class="sd">                exactly coincident whole faces, None to imprint without glue, or</span>
-<span class="sd">                False to skip imprinting entirely. None does not mean the default.</span>
-<span class="sd">                CadQuery 2.8.0 supports only partial glue; other modes raise</span>
-<span class="sd">                RuntimeError before imprinting multiple solids. A single solid</span>
-<span class="sd">                skips imprinting, but arguments are always validated. True,</span>
-<span class="sd">                integers, and dictionaries are not accepted.</span>
+<span class="sd">                False to skip imprinting entirely, which keeps the faces that</span>
+<span class="sd">                solids already share. None does not mean the default.</span>
+<span class="sd">                With the gmsh backend, CadQuery 2.8.0 supports only partial glue;</span>
+<span class="sd">                other modes raise RuntimeError before imprinting multiple solids.</span>
+<span class="sd">                A single solid skips imprinting, but arguments are always</span>
+<span class="sd">                validated. True, integers, and dictionaries are not accepted.</span>
 <span class="sd">            imprint_threads: keyword-only thread limit for imprinting: "all"</span>
-<span class="sd">                (default, all OCC logical processors) or a positive int.</span>
+<span class="sd">                (default, all logical processors) or a positive int.</span>
 <span class="sd">                Fewer threads reduce peak RAM at the cost of speed. The previous</span>
 <span class="sd">                OCC pool is restored before meshing, including after errors.</span>
 <span class="sd">                Validated even when imprint=False; independent of Gmsh threads.</span>
-<span class="sd">            mesh_threads: keyword-only thread count for the cad-to-dagmc-mesher</span>
+<span class="sd">            mesh_threads: keyword-only thread count for the transport-mesher</span>
 <span class="sd">                meshing that follows the imprint: "all" (default) or a positive</span>
 <span class="sd">                int. Fewer threads reduce peak RAM at the cost of speed, and</span>
 <span class="sd">                give the same mesh. Validated with any backend; the gmsh</span>
@@ -2688,12 +2695,12 @@
 <span class="sd">                Backend selection:</span>
 
 <span class="sd">                - meshing_backend (str, optional): explicitly specify 'gmsh' or</span>
-<span class="sd">                  'cad-to-dagmc-mesher'. If not provided, backend is</span>
-<span class="sd">                  auto-selected based on other arguments: cad-to-dagmc-mesher</span>
-<span class="sd">                  arguments select 'cad-to-dagmc-mesher', gmsh-specific</span>
-<span class="sd">                  arguments select 'gmsh'. Defaults to 'cad-to-dagmc-mesher' if</span>
+<span class="sd">                  'transport-mesher'. If not provided, backend is</span>
+<span class="sd">                  auto-selected based on other arguments: transport-mesher</span>
+<span class="sd">                  arguments select 'transport-mesher', gmsh-specific</span>
+<span class="sd">                  arguments select 'gmsh'. Defaults to 'transport-mesher' if</span>
 <span class="sd">                  no backend-specific arguments are given, falling back to</span>
-<span class="sd">                  'gmsh' when cad-to-dagmc-mesher is not installed.</span>
+<span class="sd">                  'gmsh' when transport-mesher is not installed.</span>
 <span class="sd">                - h5m_backend (str, optional): 'pymoab' or 'h5py' for writing h5m files.</span>
 <span class="sd">                  Defaults to 'h5py'.</span>
 
@@ -2720,7 +2727,7 @@
 <span class="sd">                - threads (int): number of threads for Gmsh to use. 0 uses all</span>
 <span class="sd">                  available cores (default), 1 uses a single thread.</span>
 
-<span class="sd">                For cad-to-dagmc-mesher backend:</span>
+<span class="sd">                For transport-mesher backend:</span>
 
 <span class="sd">                - tolerance (float): surface meshing tolerance in cm, after</span>
 <span class="sd">                  scale_factor (default: 0.5, a 5 mm deflection).</span>
@@ -2733,10 +2740,6 @@
 <span class="sd">                  (dagmc_filename, umesh_filename) tuple.</span>
 <span class="sd">                - umesh_filename (str): filename for the unstructured volume mesh</span>
 <span class="sd">                  (default: 'umesh.vtk').</span>
-
-<span class="sd">                After meshing, ``self.refinement`` holds the mesher's</span>
-<span class="sd">                auto-refine report (rounds, convergence, remaining folds,</span>
-<span class="sd">                final per-solid tolerances), or None if no refinement ran.</span>
 
 <span class="sd">        Returns:</span>
 <span class="sd">            str: the filename(s) for the files created.</span>
@@ -2761,11 +2764,8 @@
             <span class="s2">"unstructured_volumes"</span><span class="p">,</span>
             <span class="s2">"threads"</span><span class="p">,</span>
         <span class="p">}</span>
-        <span class="n">cad_to_dagmc_mesher_keys</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tolerance"</span><span class="p">,</span> <span class="s2">"angular_tolerance"</span><span class="p">,</span> <span class="s2">"tet_volumes"</span><span class="p">,</span> <span class="s2">"target_edge_length"</span><span class="p">}</span>
-        <span class="n">all_acceptable_keys</span> <span class="o">=</span> <span class="n">gmsh_keys</span> <span class="o">|</span> <span class="n">cad_to_dagmc_mesher_keys</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"meshing_backend"</span><span class="p">,</span> <span class="s2">"h5m_backend"</span><span class="p">}</span>
-
-        <span class="c1"># A report from an earlier export must not outlive it.</span>
-        <span class="bp">self</span><span class="o">.</span><span class="n">refinement</span> <span class="o">=</span> <span class="kc">None</span>
+        <span class="n">transport_mesher_keys</span> <span class="o">=</span> <span class="p">{</span><span class="s2">"tolerance"</span><span class="p">,</span> <span class="s2">"angular_tolerance"</span><span class="p">,</span> <span class="s2">"tet_volumes"</span><span class="p">,</span> <span class="s2">"target_edge_length"</span><span class="p">}</span>
+        <span class="n">all_acceptable_keys</span> <span class="o">=</span> <span class="n">gmsh_keys</span> <span class="o">|</span> <span class="n">transport_mesher_keys</span> <span class="o">|</span> <span class="p">{</span><span class="s2">"meshing_backend"</span><span class="p">,</span> <span class="s2">"h5m_backend"</span><span class="p">}</span>
 
         <span class="c1"># Check for invalid kwargs</span>
         <span class="n">invalid_keys</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">kwargs</span><span class="o">.</span><span class="n">keys</span><span class="p">())</span> <span class="o">-</span> <span class="n">all_acceptable_keys</span>
@@ -2777,6 +2777,7 @@
 
         <span class="c1"># Handle meshing_backend - either from kwargs or auto-detect</span>
         <span class="n">meshing_backend</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"meshing_backend"</span><span class="p">,</span> <span class="kc">None</span><span class="p">)</span>
+        <span class="n">meshing_backend</span> <span class="o">=</span> <span class="n">_RENAMED_BACKENDS</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">meshing_backend</span><span class="p">,</span> <span class="n">meshing_backend</span><span class="p">)</span>
 
         <span class="c1"># Handle h5m_backend - pymoab or h5py</span>
         <span class="n">h5m_backend</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">pop</span><span class="p">(</span><span class="s2">"h5m_backend"</span><span class="p">,</span> <span class="s2">"h5py"</span><span class="p">)</span>
@@ -2784,49 +2785,49 @@
         <span class="k">if</span> <span class="n">meshing_backend</span> <span class="ow">is</span> <span class="kc">None</span><span class="p">:</span>
             <span class="c1"># Auto-select meshing_backend based on kwargs.</span>
             <span class="c1"># umesh_filename is accepted by both the gmsh and the</span>
-            <span class="c1"># cad-to-dagmc-mesher backends, so it is not gmsh specific, but it</span>
+            <span class="c1"># transport-mesher backends, so it is not gmsh specific, but it</span>
             <span class="c1"># is still part of gmsh_keys because it selects gmsh when nothing</span>
             <span class="c1"># else narrows the choice.</span>
             <span class="n">gmsh_only_keys</span> <span class="o">=</span> <span class="n">gmsh_keys</span> <span class="o">-</span> <span class="p">{</span><span class="s2">"umesh_filename"</span><span class="p">}</span>
             <span class="n">has_gmsh</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">gmsh_keys</span><span class="p">)</span>
-            <span class="n">has_mesher</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">cad_to_dagmc_mesher_keys</span><span class="p">)</span>
+            <span class="n">has_mesher</span> <span class="o">=</span> <span class="nb">any</span><span class="p">(</span><span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">transport_mesher_keys</span><span class="p">)</span>
             <span class="k">if</span> <span class="n">has_mesher</span><span class="p">:</span>
                 <span class="n">provided_gmsh</span> <span class="o">=</span> <span class="p">[</span><span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">gmsh_only_keys</span><span class="p">)</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span><span class="p">]</span>
                 <span class="k">if</span> <span class="n">provided_gmsh</span><span class="p">:</span>
                     <span class="n">provided_mesher</span> <span class="o">=</span> <span class="p">[</span>
-                        <span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cad_to_dagmc_mesher_keys</span><span class="p">)</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span>
+                        <span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">transport_mesher_keys</span><span class="p">)</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span>
                     <span class="p">]</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="s2">"Ambiguous backend: both cad-to-dagmc-mesher and GMSH-specific arguments provided.</span><span class="se">\n</span><span class="s2">"</span>
-                        <span class="sa">f</span><span class="s2">"cad-to-dagmc-mesher-specific arguments: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">cad_to_dagmc_mesher_keys</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+                        <span class="s2">"Ambiguous backend: both transport-mesher and GMSH-specific arguments provided.</span><span class="se">\n</span><span class="s2">"</span>
+                        <span class="sa">f</span><span class="s2">"transport-mesher-specific arguments: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">transport_mesher_keys</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
                         <span class="sa">f</span><span class="s2">"GMSH-specific arguments: </span><span class="si">{</span><span class="nb">sorted</span><span class="p">(</span><span class="n">gmsh_only_keys</span><span class="p">)</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
-                        <span class="sa">f</span><span class="s2">"Provided cad-to-dagmc-mesher arguments: </span><span class="si">{</span><span class="n">provided_mesher</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
+                        <span class="sa">f</span><span class="s2">"Provided transport-mesher arguments: </span><span class="si">{</span><span class="n">provided_mesher</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
                         <span class="sa">f</span><span class="s2">"Provided GMSH arguments: </span><span class="si">{</span><span class="n">provided_gmsh</span><span class="si">}</span><span class="se">\n</span><span class="s2">"</span>
                         <span class="s2">"Please provide only one backend's arguments."</span>
                     <span class="p">)</span>
-                <span class="k">if</span> <span class="ow">not</span> <span class="n">_cad_to_dagmc_mesher_is_available</span><span class="p">():</span>
+                <span class="k">if</span> <span class="ow">not</span> <span class="n">_transport_mesher_is_available</span><span class="p">():</span>
                     <span class="n">provided_mesher</span> <span class="o">=</span> <span class="p">[</span>
-                        <span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">cad_to_dagmc_mesher_keys</span><span class="p">)</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span>
+                        <span class="n">key</span> <span class="k">for</span> <span class="n">key</span> <span class="ow">in</span> <span class="nb">sorted</span><span class="p">(</span><span class="n">transport_mesher_keys</span><span class="p">)</span> <span class="k">if</span> <span class="n">key</span> <span class="ow">in</span> <span class="n">kwargs</span>
                     <span class="p">]</span>
-                    <span class="k">raise</span> <span class="n">CadToDagmcMesherNotFoundError</span><span class="p">(</span>
+                    <span class="k">raise</span> <span class="n">TransportMesherNotFoundError</span><span class="p">(</span>
                         <span class="sa">f</span><span class="s2">"The arguments </span><span class="si">{</span><span class="n">provided_mesher</span><span class="si">}</span><span class="s2"> select the "</span>
-                        <span class="s2">"cad-to-dagmc-mesher meshing backend, but "</span>
-                        <span class="s2">"cad-to-dagmc-mesher is not installed. It is not available "</span>
+                        <span class="s2">"transport-mesher meshing backend, but "</span>
+                        <span class="s2">"transport-mesher is not installed. It is not available "</span>
                         <span class="s2">"on conda-forge so it has to be installed separately.</span><span class="se">\n\n</span><span class="s2">"</span>
                         <span class="s2">"Either install it:</span><span class="se">\n</span><span class="s2">"</span>
-                        <span class="s2">"  pip install cad-to-dagmc-mesher</span><span class="se">\n\n</span><span class="s2">"</span>
+                        <span class="s2">"  pip install transport-mesher</span><span class="se">\n\n</span><span class="s2">"</span>
                         <span class="s2">"or use the gmsh backend, which sizes the mesh with its own "</span>
                         <span class="s2">"arguments such as min_mesh_size and max_mesh_size:</span><span class="se">\n</span><span class="s2">"</span>
                         <span class="s2">"  export_dagmc_h5m_file(..., meshing_backend='gmsh', "</span>
                         <span class="s2">"max_mesh_size=...)"</span>
                     <span class="p">)</span>
-                <span class="n">meshing_backend</span> <span class="o">=</span> <span class="s2">"cad-to-dagmc-mesher"</span>
+                <span class="n">meshing_backend</span> <span class="o">=</span> <span class="s2">"transport-mesher"</span>
             <span class="k">elif</span> <span class="n">has_gmsh</span><span class="p">:</span>
                 <span class="n">meshing_backend</span> <span class="o">=</span> <span class="s2">"gmsh"</span>
-            <span class="k">elif</span> <span class="n">_cad_to_dagmc_mesher_is_available</span><span class="p">():</span>
-                <span class="n">meshing_backend</span> <span class="o">=</span> <span class="s2">"cad-to-dagmc-mesher"</span>  <span class="c1"># default</span>
+            <span class="k">elif</span> <span class="n">_transport_mesher_is_available</span><span class="p">():</span>
+                <span class="n">meshing_backend</span> <span class="o">=</span> <span class="s2">"transport-mesher"</span>  <span class="c1"># default</span>
             <span class="k">else</span><span class="p">:</span>
-                <span class="c1"># cad-to-dagmc-mesher is a dependency of the pip package but is</span>
+                <span class="c1"># transport-mesher is a dependency of the pip package but is</span>
                 <span class="c1"># not on conda-forge, so a conda installation can be without it.</span>
                 <span class="c1"># A call that names no backend at all has expressed no</span>
                 <span class="c1"># preference, so fall back to gmsh, which is always present,</span>
@@ -2834,23 +2835,23 @@
                 <span class="c1"># so the remedy is to hand, since pip installing the mesher</span>
                 <span class="c1"># works alongside a conda installation.</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
-                    <span class="s2">"No meshing backend was given so the cad-to-dagmc-mesher "</span>
-                    <span class="s2">"backend would be used, but cad-to-dagmc-mesher is not "</span>
+                    <span class="s2">"No meshing backend was given so the transport-mesher "</span>
+                    <span class="s2">"backend would be used, but transport-mesher is not "</span>
                     <span class="s2">"installed. Falling back to the gmsh backend. "</span>
-                    <span class="s2">"cad-to-dagmc-mesher is not available on conda-forge, "</span>
+                    <span class="s2">"transport-mesher is not available on conda-forge, "</span>
                     <span class="s2">"install it with pip, which works alongside a conda "</span>
                     <span class="s2">"installation:</span><span class="se">\n</span><span class="s2">"</span>
-                    <span class="s2">"  pip install cad-to-dagmc-mesher</span><span class="se">\n\n</span><span class="s2">"</span>
+                    <span class="s2">"  pip install transport-mesher</span><span class="se">\n\n</span><span class="s2">"</span>
                     <span class="s2">"Pass meshing_backend='gmsh' to select the gmsh "</span>
                     <span class="s2">"backend explicitly and silence this warning."</span>
                 <span class="p">)</span>
                 <span class="n">meshing_backend</span> <span class="o">=</span> <span class="s2">"gmsh"</span>
 
         <span class="c1"># Validate meshing backend</span>
-        <span class="k">if</span> <span class="n">meshing_backend</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"gmsh"</span><span class="p">,</span> <span class="s2">"cad-to-dagmc-mesher"</span><span class="p">]:</span>
+        <span class="k">if</span> <span class="n">meshing_backend</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">[</span><span class="s2">"gmsh"</span><span class="p">,</span> <span class="s2">"transport-mesher"</span><span class="p">]:</span>
             <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                 <span class="sa">f</span><span class="s1">'meshing_backend "</span><span class="si">{</span><span class="n">meshing_backend</span><span class="si">}</span><span class="s1">" not supported. '</span>
-                <span class="s1">'Available options are "gmsh" or "cad-to-dagmc-mesher"'</span>
+                <span class="s1">'Available options are "gmsh" or "transport-mesher"'</span>
             <span class="p">)</span>
 
         <span class="nb">print</span><span class="p">(</span><span class="sa">f</span><span class="s2">"Using meshing backend: </span><span class="si">{</span><span class="n">meshing_backend</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
@@ -2884,7 +2885,7 @@
             <span class="n">umesh_filename</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"umesh_filename"</span><span class="p">,</span> <span class="s2">"umesh.vtk"</span><span class="p">)</span>
             <span class="n">threads</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"threads"</span><span class="p">,</span> <span class="mi">0</span><span class="p">)</span>
 
-            <span class="c1"># Warn about unused cad-to-dagmc-mesher parameters</span>
+            <span class="c1"># Warn about unused transport-mesher parameters</span>
             <span class="n">non_gmsh_params</span> <span class="o">=</span> <span class="p">[</span>
                 <span class="s2">"tolerance"</span><span class="p">,</span>
                 <span class="s2">"angular_tolerance"</span><span class="p">,</span>
@@ -2900,7 +2901,7 @@
                     <span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unused_params</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
 
-        <span class="k">elif</span> <span class="n">meshing_backend</span> <span class="o">==</span> <span class="s2">"cad-to-dagmc-mesher"</span><span class="p">:</span>
+        <span class="k">elif</span> <span class="n">meshing_backend</span> <span class="o">==</span> <span class="s2">"transport-mesher"</span><span class="p">:</span>
             <span class="n">tolerance</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tolerance"</span><span class="p">,</span> <span class="n">DEFAULT_TOLERANCE</span><span class="p">)</span>
             <span class="n">angular_tolerance</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"angular_tolerance"</span><span class="p">,</span> <span class="n">DEFAULT_ANGULAR_TOLERANCE</span><span class="p">)</span>
             <span class="n">unused_params</span> <span class="o">=</span> <span class="p">[</span>
@@ -2911,7 +2912,7 @@
             <span class="k">if</span> <span class="n">unused_params</span><span class="p">:</span>
                 <span class="n">warnings</span><span class="o">.</span><span class="n">warn</span><span class="p">(</span>
                     <span class="s2">"The following parameters are ignored when using "</span>
-                    <span class="sa">f</span><span class="s2">"cad-to-dagmc-mesher backend: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unused_params</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
+                    <span class="sa">f</span><span class="s2">"transport-mesher backend: </span><span class="si">{</span><span class="s1">', '</span><span class="o">.</span><span class="n">join</span><span class="p">(</span><span class="n">unused_params</span><span class="p">)</span><span class="si">}</span><span class="s2">"</span>
                 <span class="p">)</span>
 
         <span class="n">_check_tag_lengths</span><span class="p">(</span>
@@ -2997,7 +2998,7 @@
                     <span class="n">dims_and_vol_ids</span><span class="o">=</span><span class="n">volumes</span>
                 <span class="p">)</span>
 
-            <span class="k">elif</span> <span class="n">meshing_backend</span> <span class="o">==</span> <span class="s2">"cad-to-dagmc-mesher"</span><span class="p">:</span>
+            <span class="k">elif</span> <span class="n">meshing_backend</span> <span class="o">==</span> <span class="s2">"transport-mesher"</span><span class="p">:</span>
                 <span class="n">tet_volumes_arg</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"tet_volumes"</span><span class="p">,</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"unstructured_volumes"</span><span class="p">))</span>
                 <span class="n">target_edge_length</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"target_edge_length"</span><span class="p">)</span>
                 <span class="n">umesh_filename</span> <span class="o">=</span> <span class="n">kwargs</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"umesh_filename"</span><span class="p">,</span> <span class="n">umesh_filename</span><span class="p">)</span>
@@ -3015,7 +3016,7 @@
                 <span class="k">if</span> <span class="n">wants_umesh</span> <span class="ow">and</span> <span class="ow">not</span> <span class="p">(</span><span class="n">tet_volumes_arg</span> <span class="ow">and</span> <span class="n">target_edge_length</span><span class="p">):</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                         <span class="s2">"Writing an unstructured volume mesh with the "</span>
-                        <span class="s2">"cad-to-dagmc-mesher backend requires BOTH tet_volumes "</span>
+                        <span class="s2">"transport-mesher backend requires BOTH tet_volumes "</span>
                         <span class="s2">"(material tag names) and target_edge_length. Got "</span>
                         <span class="sa">f</span><span class="s2">"tet_volumes=</span><span class="si">{</span><span class="n">tet_volumes_arg</span><span class="si">!r}</span><span class="s2">, "</span>
                         <span class="sa">f</span><span class="s2">"target_edge_length=</span><span class="si">{</span><span class="n">target_edge_length</span><span class="si">!r}</span><span class="s2">."</span>
@@ -3029,7 +3030,7 @@
                 <span class="p">)</span>
 
                 <span class="n">vertices</span><span class="p">,</span> <span class="n">triangles_by_solid_by_face</span><span class="p">,</span> <span class="n">material_tags_in_brep_order</span><span class="p">,</span> <span class="n">tet_data</span> <span class="o">=</span> <span class="p">(</span>
-                    <span class="n">_mesh_with_cad_to_dagmc_mesher</span><span class="p">(</span>
+                    <span class="n">_mesh_with_transport_mesher</span><span class="p">(</span>
                         <span class="n">assembly</span><span class="o">=</span><span class="n">mesher_assembly</span><span class="p">,</span>
                         <span class="n">material_tags</span><span class="o">=</span><span class="bp">self</span><span class="o">.</span><span class="n">material_tags</span><span class="p">,</span>
                         <span class="n">tolerance</span><span class="o">=</span><span class="n">tolerance</span><span class="p">,</span>
@@ -3039,14 +3040,13 @@
                         <span class="n">imprint</span><span class="o">=</span><span class="n">imprint</span><span class="p">,</span>
                         <span class="n">imprint_threads</span><span class="o">=</span><span class="n">imprint_threads</span><span class="p">,</span>
                         <span class="n">mesh_threads</span><span class="o">=</span><span class="n">mesh_threads</span><span class="p">,</span>
-                        <span class="n">report</span><span class="o">=</span><span class="bp">self</span><span class="p">,</span>
                     <span class="p">)</span>
                 <span class="p">)</span>
 
             <span class="k">else</span><span class="p">:</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
                     <span class="sa">f</span><span class="s1">'meshing_backend </span><span class="si">{</span><span class="n">meshing_backend</span><span class="si">}</span><span class="s1"> not supported. '</span>
-                    <span class="s1">'Available options are "gmsh" or "cad-to-dagmc-mesher"'</span>
+                    <span class="s1">'Available options are "gmsh" or "transport-mesher"'</span>
                 <span class="p">)</span>
 
             <span class="n">dagmc_filename</span> <span class="o">=</span> <span class="n">vertices_to_h5m</span><span class="p">(</span>
@@ -3085,17 +3085,17 @@
 
                 <span class="k">return</span> <span class="n">dagmc_filename</span><span class="p">,</span> <span class="n">umesh_filename</span>
 
-            <span class="c1"># The cad-to-dagmc-mesher backend produces the tetrahedra itself</span>
+            <span class="c1"># The transport-mesher backend produces the tetrahedra itself</span>
             <span class="c1"># (when tet_volumes + target_edge_length are given). Combine the</span>
             <span class="c1"># per-solid tet meshes and write a .vtk unstructured volume mesh</span>
             <span class="c1"># without going through gmsh. Keying on the user's request (both</span>
             <span class="c1"># tet args, guaranteed present together by the check above) rather</span>
             <span class="c1"># than on tet_data means a mesher that unexpectedly yields no tets</span>
             <span class="c1"># raises here instead of silently returning a bare string.</span>
-            <span class="k">if</span> <span class="n">meshing_backend</span> <span class="o">==</span> <span class="s2">"cad-to-dagmc-mesher"</span> <span class="ow">and</span> <span class="n">tet_volumes_arg</span> <span class="ow">and</span> <span class="n">target_edge_length</span><span class="p">:</span>
+            <span class="k">if</span> <span class="n">meshing_backend</span> <span class="o">==</span> <span class="s2">"transport-mesher"</span> <span class="ow">and</span> <span class="n">tet_volumes_arg</span> <span class="ow">and</span> <span class="n">target_edge_length</span><span class="p">:</span>
                 <span class="k">if</span> <span class="ow">not</span> <span class="n">tet_data</span><span class="p">:</span>
                     <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span>
-                        <span class="s2">"cad-to-dagmc-mesher produced no tetrahedra despite "</span>
+                        <span class="s2">"transport-mesher produced no tetrahedra despite "</span>
                         <span class="sa">f</span><span class="s2">"tet_volumes=</span><span class="si">{</span><span class="n">tet_volumes_arg</span><span class="si">!r}</span><span class="s2"> and "</span>
                         <span class="sa">f</span><span class="s2">"target_edge_length=</span><span class="si">{</span><span class="n">target_edge_length</span><span class="si">!r}</span><span class="s2">. Check that "</span>
                         <span class="s2">"tet_volumes contains valid material tags."</span>
@@ -3156,7 +3156,7 @@
 <span class="sd">    stay shared, and the original parts in self.parts are left untouched so</span>
 <span class="sd">    repeated exports stay consistent.</span>
 
-<span class="sd">    names, when given, labels each child. cad-to-dagmc-mesher's SolidConfig</span>
+<span class="sd">    names, when given, labels each child. transport-mesher's SolidConfig</span>
 <span class="sd">    addresses solids by assembly child name, so naming them is what lets us ask</span>
 <span class="sd">    for per-solid meshing rather than the positional material_tags API.</span>
 <span class="sd">    """</span>
@@ -3183,12 +3183,24 @@
     <span class="k">return</span> <span class="p">[</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="n">tag</span><span class="si">}</span><span class="s2">#</span><span class="si">{</span><span class="n">i</span><span class="si">}</span><span class="s2">"</span> <span class="k">for</span> <span class="n">i</span><span class="p">,</span> <span class="n">tag</span> <span class="ow">in</span> <span class="nb">enumerate</span><span class="p">(</span><span class="n">material_tags</span><span class="p">)]</span>
 
 
-<span class="k">def</span><span class="w"> </span><span class="nf">_mesh_with_cad_to_dagmc_mesher</span><span class="p">(</span>
+<span class="k">def</span><span class="w"> </span><span class="nf">_share_faces</span><span class="p">(</span><span class="n">assembly</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">bool</span><span class="p">:</span>
+<span class="w">    </span><span class="sd">"""Whether a face of one solid of the assembly is also a face of another."""</span>
+    <span class="n">seen</span> <span class="o">=</span> <span class="nb">set</span><span class="p">()</span>
+    <span class="k">for</span> <span class="n">obj</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">loc</span><span class="p">,</span> <span class="n">_</span> <span class="ow">in</span> <span class="n">assembly</span><span class="p">:</span>
+        <span class="k">for</span> <span class="n">solid</span> <span class="ow">in</span> <span class="n">obj</span><span class="o">.</span><span class="n">moved</span><span class="p">(</span><span class="n">loc</span><span class="p">)</span><span class="o">.</span><span class="n">Solids</span><span class="p">():</span>
+            <span class="n">faces</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">solid</span><span class="o">.</span><span class="n">Faces</span><span class="p">())</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="n">seen</span><span class="o">.</span><span class="n">isdisjoint</span><span class="p">(</span><span class="n">faces</span><span class="p">):</span>
+                <span class="k">return</span> <span class="kc">True</span>
+            <span class="n">seen</span> <span class="o">|=</span> <span class="n">faces</span>
+    <span class="k">return</span> <span class="kc">False</span>
+
+
+<span class="k">def</span><span class="w"> </span><span class="nf">_mesh_with_transport_mesher</span><span class="p">(</span>
     <span class="n">assembly</span><span class="p">,</span> <span class="n">material_tags</span><span class="p">,</span> <span class="n">tolerance</span><span class="p">,</span> <span class="n">angular_tolerance</span><span class="p">,</span>
     <span class="n">tet_volumes</span><span class="p">,</span> <span class="n">target_edge_length</span><span class="p">,</span> <span class="n">imprint</span><span class="p">,</span> <span class="n">imprint_threads</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
-    <span class="n">report</span><span class="o">=</span><span class="kc">None</span><span class="p">,</span> <span class="n">mesh_threads</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
+    <span class="n">mesh_threads</span><span class="o">=</span><span class="s2">"all"</span><span class="p">,</span>
 <span class="p">):</span>
-<span class="w">    </span><span class="sd">"""Mesh using cad-to-dagmc-mesher and return vertices_to_h5m-compatible output.</span>
+<span class="w">    </span><span class="sd">"""Mesh using transport-mesher and return vertices_to_h5m-compatible output.</span>
 
 <span class="sd">    Returns ``(vertices, triangles_by_solid_by_face, material_tags,</span>
 <span class="sd">    tet_data)`` where ``tet_data`` is the per-solid tetrahedral mesh dict</span>
@@ -3196,28 +3208,21 @@
 <span class="sd">    when no solids were volume-meshed. Volume meshing only happens when both</span>
 <span class="sd">    ``tet_volumes`` and ``target_edge_length`` are supplied.</span>
 
-<span class="sd">    When ``report`` is given, its ``refinement`` attribute is set to the</span>
-<span class="sd">    mesher's auto-refine report.</span>
+<span class="sd">    Solids that already share faces, having been imprinted before they were</span>
+<span class="sd">    added, keep them shared when ``imprint`` is False.</span>
 <span class="sd">    """</span>
     <span class="k">try</span><span class="p">:</span>
-        <span class="kn">from</span><span class="w"> </span><span class="nn">cad_to_dagmc_mesher.cad</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
+        <span class="kn">from</span><span class="w"> </span><span class="nn">transport_mesher.cad</span><span class="w"> </span><span class="kn">import</span> <span class="p">(</span>
             <span class="n">OverlappingSolidsError</span><span class="p">,</span>
             <span class="n">SolidConfig</span><span class="p">,</span>
             <span class="n">mesh_assembly</span><span class="p">,</span>
         <span class="p">)</span>
     <span class="k">except</span> <span class="ne">ImportError</span> <span class="k">as</span> <span class="n">e</span><span class="p">:</span>
-        <span class="k">raise</span> <span class="n">CadToDagmcMesherNotFoundError</span><span class="p">()</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
+        <span class="k">raise</span> <span class="n">TransportMesherNotFoundError</span><span class="p">()</span> <span class="kn">from</span><span class="w"> </span><span class="nn">e</span>
 
-    <span class="c1"># Address solids individually rather than through the positional</span>
-    <span class="c1"># material_tags API. Two reasons:</span>
-    <span class="c1">#</span>
-    <span class="c1">#  - the mesher only refines per solid, and only guards against refinement</span>
-    <span class="c1">#    making things worse, on its solid_config path. The material_tags path</span>
-    <span class="c1">#    refines the whole assembly and returns whatever the last round produced,</span>
-    <span class="c1">#    so on geometry whose fold count grows with refinement it can hand back a</span>
-    <span class="c1">#    mesh worse than the one it started from.</span>
-    <span class="c1">#  - tags are reattached by name here instead of by position, so the mapping</span>
-    <span class="c1">#    survives the mesher returning solids in a different order.</span>
+    <span class="c1"># Address solids by name rather than through the positional material_tags</span>
+    <span class="c1"># API, so the mapping survives the mesher returning solids in a different</span>
+    <span class="c1"># order.</span>
     <span class="n">names</span> <span class="o">=</span> <span class="n">_solid_names</span><span class="p">(</span><span class="n">material_tags</span><span class="p">)</span>
     <span class="n">tag_by_name</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="nb">zip</span><span class="p">(</span><span class="n">names</span><span class="p">,</span> <span class="n">material_tags</span><span class="p">))</span>
     <span class="n">tet_tags</span> <span class="o">=</span> <span class="nb">set</span><span class="p">(</span><span class="n">tet_volumes</span> <span class="ow">or</span> <span class="p">())</span>
@@ -3243,12 +3248,17 @@
     <span class="k">if</span> <span class="n">mesh_threads</span> <span class="o">!=</span> <span class="s2">"all"</span><span class="p">:</span>
         <span class="k">if</span> <span class="s2">"mesh_threads"</span> <span class="ow">not</span> <span class="ow">in</span> <span class="n">inspect</span><span class="o">.</span><span class="n">signature</span><span class="p">(</span><span class="n">mesh_assembly</span><span class="p">)</span><span class="o">.</span><span class="n">parameters</span><span class="p">:</span>
             <span class="k">raise</span> <span class="ne">RuntimeError</span><span class="p">(</span>
-                <span class="s2">"The installed cad-to-dagmc-mesher cannot limit its meshing "</span>
+                <span class="s2">"The installed transport-mesher cannot limit its meshing "</span>
                 <span class="sa">f</span><span class="s2">"threads, so mesh_threads=</span><span class="si">{</span><span class="n">mesh_threads</span><span class="si">!r}</span><span class="s2"> cannot be honoured. "</span>
-                <span class="s2">"Leave mesh_threads='all', or upgrade cad-to-dagmc-mesher to a "</span>
+                <span class="s2">"Leave mesh_threads='all', or upgrade transport-mesher to a "</span>
                 <span class="s2">"version that takes mesh_threads."</span>
             <span class="p">)</span>
         <span class="n">threads</span><span class="p">[</span><span class="s2">"mesh_threads"</span><span class="p">]</span> <span class="o">=</span> <span class="n">mesh_threads</span>
+    <span class="c1"># The mesher reads the solids from STEP text, which holds each on its own, so</span>
+    <span class="c1"># faces they share would come back as coincident copies. "full" makes one</span>
+    <span class="c1"># face of each pair again and splits nothing.</span>
+    <span class="k">if</span> <span class="n">imprint</span> <span class="ow">is</span> <span class="kc">False</span> <span class="ow">and</span> <span class="n">_share_faces</span><span class="p">(</span><span class="n">assembly</span><span class="p">):</span>
+        <span class="n">imprint</span> <span class="o">=</span> <span class="s2">"full"</span>
     <span class="k">try</span><span class="p">:</span>
         <span class="n">result</span> <span class="o">=</span> <span class="n">mesh_assembly</span><span class="p">(</span>
             <span class="n">assembly</span><span class="p">,</span>
@@ -3257,9 +3267,6 @@
             <span class="n">imprint_threads</span><span class="o">=</span><span class="n">imprint_threads</span><span class="p">,</span>
             <span class="o">**</span><span class="n">threads</span><span class="p">,</span>
         <span class="p">)</span>
-        <span class="n">refinement</span> <span class="o">=</span> <span class="n">result</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s2">"refinement"</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">report</span> <span class="ow">is</span> <span class="ow">not</span> <span class="kc">None</span><span class="p">:</span>
-            <span class="n">report</span><span class="o">.</span><span class="n">refinement</span> <span class="o">=</span> <span class="n">refinement</span>
         <span class="k">return</span> <span class="p">(</span>
             <span class="n">result</span><span class="p">[</span><span class="s2">"vertices"</span><span class="p">],</span>
             <span class="n">result</span><span class="p">[</span><span class="s2">"triangles_by_solid_by_face"</span><span class="p">],</span>
