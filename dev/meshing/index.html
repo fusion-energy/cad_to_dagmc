@@ -57,7 +57,7 @@
     <link rel="icon" href="../_static/logo.png"/>
     <link rel="index" title="Index" href="../genindex.html" />
     <link rel="search" title="Search" href="../search.html" />
-    <link rel="next" title="cad-to-dagmc-mesher Backend" href="cad_to_dagmc_mesher_backend.html" />
+    <link rel="next" title="transport-mesher Backend" href="transport_mesher_backend.html" />
     <link rel="prev" title="Gmsh Physical Groups" href="../material_tagging/gmsh_physical_groups.html" />
   <meta name="viewport" content="width=device-width, initial-scale=1"/>
   <meta name="docsearch:language" content="en"/>
@@ -228,7 +228,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Meshing</span></p>
 <ul class="current nav bd-sidenav">
 <li class="toctree-l1 current active"><a class="current reference internal" href="#">Meshing Backends</a></li>
-<li class="toctree-l1"><a class="reference internal" href="cad_to_dagmc_mesher_backend.html">cad-to-dagmc-mesher Backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="transport_mesher_backend.html">transport-mesher Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="gmsh_backend.html">Gmsh Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="mesh_sizing.html">Per-Volume Mesh Sizing</a></li>
 </ul>
@@ -451,7 +451,7 @@ write them as a VTK volume mesh.</p>
 </tr>
 </thead>
 <tbody>
-<tr class="row-even"><td><p><a class="reference internal" href="cad_to_dagmc_mesher_backend.html"><span class="std std-doc">cad-to-dagmc-mesher</span></a></p></td>
+<tr class="row-even"><td><p><a class="reference internal" href="transport_mesher_backend.html"><span class="std std-doc">transport-mesher</span></a></p></td>
 <td><p>The default. A curvature-adaptive surface mesher with its own tetrahedral mesher, written for DAGMC</p></td>
 <td><p>Tracking meshes with few triangles</p></td>
 </tr>
@@ -468,7 +468,7 @@ write them as a VTK volume mesh.</p>
 <div class="pst-scrollable-table-container"><table class="table">
 <thead>
 <tr class="row-odd"><th class="head"><p>Feature</p></th>
-<th class="head"><p>cad-to-dagmc-mesher</p></th>
+<th class="head"><p>transport-mesher</p></th>
 <th class="head"><p>Gmsh</p></th>
 </tr>
 </thead>
@@ -507,7 +507,7 @@ write them as a VTK volume mesh.</p>
 </section>
 <section id="choosing-a-backend">
 <h2>Choosing a Backend<a class="headerlink" href="#choosing-a-backend" title="Link to this heading">#</a></h2>
-<p>Use cad-to-dagmc-mesher, the default, unless you need something only Gmsh has.
+<p>Use transport-mesher, the default, unless you need something only Gmsh has.
 It follows curved faces to <code class="docutils literal notranslate"><span class="pre">tolerance</span></code> and <code class="docutils literal notranslate"><span class="pre">angular_tolerance</span></code> and covers flat
 faces with few triangles, so particles track faster. Solids whose facets fold
 back or cross are meshed again at a finer tolerance. A volume mesh needs one
@@ -515,30 +515,30 @@ more number, <code class="docutils literal notranslate"><span class="pre">target
 <p>Use Gmsh to control the elements yourself: a minimum and maximum size, a size
 for each volume with <code class="docutils literal notranslate"><span class="pre">set_size</span></code>, or a particular 2D or 3D algorithm. Gmsh is
 always installed, while the conda-forge package of cad_to_dagmc comes without
-cad-to-dagmc-mesher; see <a class="reference internal" href="../installation.html#optional-packages"><span class="std std-ref">Optional packages</span></a>.</p>
+transport-mesher; see <a class="reference internal" href="../installation.html#optional-packages"><span class="std std-ref">Optional packages</span></a>.</p>
 </section>
 <section id="how-the-backend-is-chosen">
 <h2>How the Backend Is Chosen<a class="headerlink" href="#how-the-backend-is-chosen" title="Link to this heading">#</a></h2>
-<p><code class="docutils literal notranslate"><span class="pre">meshing_backend=&quot;cad-to-dagmc-mesher&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">meshing_backend=&quot;gmsh&quot;</span></code> picks the
+<p><code class="docutils literal notranslate"><span class="pre">meshing_backend=&quot;transport-mesher&quot;</span></code> or <code class="docutils literal notranslate"><span class="pre">meshing_backend=&quot;gmsh&quot;</span></code> picks the
 backend. Without it, each export method decides from the other arguments.</p>
 <p><code class="docutils literal notranslate"><span class="pre">export_dagmc_h5m_file</span></code>:</p>
 <ul class="simple">
-<li><p>Any cad-to-dagmc-mesher argument (<code class="docutils literal notranslate"><span class="pre">tolerance</span></code>, <code class="docutils literal notranslate"><span class="pre">angular_tolerance</span></code>,
-<code class="docutils literal notranslate"><span class="pre">tet_volumes</span></code>, <code class="docutils literal notranslate"><span class="pre">target_edge_length</span></code>) selects cad-to-dagmc-mesher.</p></li>
+<li><p>Any transport-mesher argument (<code class="docutils literal notranslate"><span class="pre">tolerance</span></code>, <code class="docutils literal notranslate"><span class="pre">angular_tolerance</span></code>,
+<code class="docutils literal notranslate"><span class="pre">tet_volumes</span></code>, <code class="docutils literal notranslate"><span class="pre">target_edge_length</span></code>) selects transport-mesher.</p></li>
 <li><p>Any Gmsh argument (<code class="docutils literal notranslate"><span class="pre">min_mesh_size</span></code>, <code class="docutils literal notranslate"><span class="pre">max_mesh_size</span></code>, <code class="docutils literal notranslate"><span class="pre">mesh_algorithm</span></code>,
 <code class="docutils literal notranslate"><span class="pre">mesh_algorithm_3d</span></code>, <code class="docutils literal notranslate"><span class="pre">volume_mesh_options</span></code>, <code class="docutils literal notranslate"><span class="pre">set_size</span></code>, <code class="docutils literal notranslate"><span class="pre">method</span></code>, <code class="docutils literal notranslate"><span class="pre">threads</span></code>,
 <code class="docutils literal notranslate"><span class="pre">unstructured_volumes</span></code>) selects Gmsh. <code class="docutils literal notranslate"><span class="pre">umesh_filename</span></code> goes with either
 backend; on its own it selects Gmsh.</p></li>
 <li><p>Arguments of both kinds raise <code class="docutils literal notranslate"><span class="pre">ValueError</span></code>.</p></li>
-<li><p>With none of these arguments it uses cad-to-dagmc-mesher, or Gmsh with a
-warning if cad-to-dagmc-mesher is not installed.</p></li>
+<li><p>With none of these arguments it uses transport-mesher, or Gmsh with a
+warning if transport-mesher is not installed.</p></li>
 </ul>
-<p><code class="docutils literal notranslate"><span class="pre">export_unstructured_mesh_file</span></code> uses cad-to-dagmc-mesher only when
+<p><code class="docutils literal notranslate"><span class="pre">export_unstructured_mesh_file</span></code> uses transport-mesher only when
 <code class="docutils literal notranslate"><span class="pre">target_edge_length</span></code> or <code class="docutils literal notranslate"><span class="pre">tet_volumes</span></code> is given, and Gmsh otherwise.
 <code class="docutils literal notranslate"><span class="pre">export_gmsh_mesh_file</span></code> always uses Gmsh.</p>
 <p>With <code class="docutils literal notranslate"><span class="pre">meshing_backend</span></code> set, arguments for the other backend are ignored, some
 with a warning. The one exception is <code class="docutils literal notranslate"><span class="pre">unstructured_volumes</span></code>, which
-<code class="docutils literal notranslate"><span class="pre">export_dagmc_h5m_file</span></code> reads as <code class="docutils literal notranslate"><span class="pre">tet_volumes</span></code> on the cad-to-dagmc-mesher
+<code class="docutils literal notranslate"><span class="pre">export_dagmc_h5m_file</span></code> reads as <code class="docutils literal notranslate"><span class="pre">tet_volumes</span></code> on the transport-mesher
 backend.</p>
 </section>
 <section id="basic-usage">
@@ -552,10 +552,10 @@ backend.</p>
 <span class="n">model</span> <span class="o">=</span> <span class="n">CadToDagmc</span><span class="p">()</span>
 <span class="n">model</span><span class="o">.</span><span class="n">add_cadquery_object</span><span class="p">(</span><span class="n">assembly</span><span class="p">,</span> <span class="n">material_tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"mat1"</span><span class="p">])</span>
 
-<span class="c1"># cad-to-dagmc-mesher backend (default)</span>
+<span class="c1"># transport-mesher backend (default)</span>
 <span class="n">model</span><span class="o">.</span><span class="n">export_dagmc_h5m_file</span><span class="p">(</span>
     <span class="n">filename</span><span class="o">=</span><span class="s2">"dagmc_mesher.h5m"</span><span class="p">,</span>
-    <span class="n">meshing_backend</span><span class="o">=</span><span class="s2">"cad-to-dagmc-mesher"</span><span class="p">,</span>
+    <span class="n">meshing_backend</span><span class="o">=</span><span class="s2">"transport-mesher"</span><span class="p">,</span>
     <span class="n">tolerance</span><span class="o">=</span><span class="mf">0.5</span><span class="p">,</span>
     <span class="n">angular_tolerance</span><span class="o">=</span><span class="mf">0.2</span><span class="p">,</span>
 <span class="p">)</span>
@@ -570,7 +570,7 @@ backend.</p>
 </pre></div>
 </div>
 <p>Each backend sets the mesh size its own way. See the
-<a class="reference internal" href="cad_to_dagmc_mesher_backend.html#parameters"><span class="std std-ref">cad-to-dagmc-mesher parameters</span></a> and
+<a class="reference internal" href="transport_mesher_backend.html#parameters"><span class="std std-ref">transport-mesher parameters</span></a> and
 the <a class="reference internal" href="gmsh_backend.html#parameters"><span class="std std-ref">Gmsh parameters</span></a>. Sizes for individual volumes
 are Gmsh only, described in <a class="reference internal" href="mesh_sizing.html"><span class="std std-doc">Per-Volume Mesh Sizing</span></a>.</p>
 </section>
@@ -597,11 +597,11 @@ are Gmsh only, described in <a class="reference internal" href="mesh_sizing.html
       </div>
     </a>
     <a class="right-next"
-       href="cad_to_dagmc_mesher_backend.html"
+       href="transport_mesher_backend.html"
        title="next page">
       <div class="prev-next-info">
         <p class="prev-next-subtitle">next</p>
-        <p class="prev-next-title">cad-to-dagmc-mesher Backend</p>
+        <p class="prev-next-title">transport-mesher Backend</p>
       </div>
       <i class="fa-solid fa-angle-right"></i>
     </a>

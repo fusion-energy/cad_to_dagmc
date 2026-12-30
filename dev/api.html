@@ -227,7 +227,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Meshing</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="meshing/index.html">Meshing Backends</a></li>
-<li class="toctree-l1"><a class="reference internal" href="meshing/cad_to_dagmc_mesher_backend.html">cad-to-dagmc-mesher Backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="meshing/transport_mesher_backend.html">transport-mesher Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="meshing/gmsh_backend.html">Gmsh Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="meshing/mesh_sizing.html">Per-Volume Mesh Sizing</a></li>
 </ul>
@@ -449,7 +449,7 @@
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exceptions">Exceptions</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cad_to_dagmc.PyMoabNotFoundError"><code class="docutils literal notranslate"><span class="pre">PyMoabNotFoundError</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cad_to_dagmc.CadToDagmcMesherNotFoundError"><code class="docutils literal notranslate"><span class="pre">CadToDagmcMesherNotFoundError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cad_to_dagmc.TransportMesherNotFoundError"><code class="docutils literal notranslate"><span class="pre">TransportMesherNotFoundError</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -539,9 +539,10 @@ simulations.</p></li>
 the material they share: how much, where, and whether it is a thin
 layer along a contact surface. Run it on CAD you have not checked
 before exporting. Exporting does not run it, because on a large model it
-can take hours; the overlap checks exporting does run cost nothing but
-do not see every overlap (two intersecting spheres, for instance).</p>
-<p>Needs cad-to-dagmc-mesher.</p>
+can take long; the overlap checks exporting does run see what the
+imprint and the mesh show, which may miss an overlap thinner than the
+tolerance.</p>
+<p>Needs transport-mesher.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -574,11 +575,11 @@ openmc.UnstructuredMesh. Compatible with the MOAB unstructured mesh
 library. Example useage openmc.UnstructuredMesh(filename=”umesh.vtk”,
 library=”moab”).</p>
 <p>The mesh can be produced either with gmsh or with the
-cad-to-dagmc-mesher backend. The gmsh backend uses the min/max mesh
-size and set_size arguments, while the cad-to-dagmc-mesher backend
+transport-mesher backend. The gmsh backend uses the min/max mesh
+size and set_size arguments, while the transport-mesher backend
 uses target_edge_length (and optionally tet_volumes) to control the
 tetrahedra. gmsh is used unless meshing_backend or one of the
-cad-to-dagmc-mesher specific arguments is provided.</p>
+transport-mesher specific arguments is provided.</p>
 <section id="parameters">
 <h3>Parameters:<a class="headerlink" href="#parameters" title="Link to this heading">#</a></h3>
 <blockquote>
@@ -611,18 +612,19 @@ installing from PyPI.</p>
 the geometry to cm for use in neutronics.</p>
 </dd>
 <dt>imprint: “partial” (default) for non-overlapping contact, “full” for</dt><dd><p>exactly coincident whole faces, None to imprint without glue, or
-False to skip imprinting entirely. None does not mean the default.
-CadQuery 2.8.0 supports only partial glue; other modes raise
-RuntimeError before imprinting multiple solids. A single solid
-skips imprinting, but arguments are always validated. True,
-integers, and dictionaries are not accepted.</p>
+False to skip imprinting entirely, which keeps the faces that
+solids already share. None does not mean the default.
+With the gmsh backend, CadQuery 2.8.0 supports only partial glue;
+other modes raise RuntimeError before imprinting multiple solids.
+A single solid skips imprinting, but arguments are always
+validated. True, integers, and dictionaries are not accepted.</p>
 </dd>
-<dt>imprint_threads: keyword-only thread limit for imprinting: “all”</dt><dd><p>(default, all OCC logical processors) or a positive int.
+<dt>imprint_threads: keyword-only thread limit for imprinting: “all”</dt><dd><p>(default, all logical processors) or a positive int.
 Fewer threads reduce peak RAM at the cost of speed. The previous
 OCC pool is restored before meshing, including after errors.
 Validated even when imprint=False; independent of Gmsh threads.</p>
 </dd>
-<dt>mesh_threads: keyword-only thread count for the cad-to-dagmc-mesher</dt><dd><p>meshing that follows the imprint: “all” (default) or a positive
+<dt>mesh_threads: keyword-only thread count for the transport-mesher</dt><dd><p>meshing that follows the imprint: “all” (default) or a positive
 int. Fewer threads reduce peak RAM at the cost of speed, and
 give the same mesh. Validated with any backend; the gmsh
 backend warns that it is unused (see threads).</p>
@@ -635,17 +637,17 @@ the gmsh backend.</p>
 </dd>
 <dt>threads: the number of threads for Gmsh to use. 0 uses all</dt><dd><p>available cores (default), 1 uses a single thread.</p>
 </dd>
-<dt>meshing_backend: the backend used to generate the tetrahedra, either</dt><dd><p>“gmsh” or “cad-to-dagmc-mesher”. If not set, the backend is
-auto-selected: “cad-to-dagmc-mesher” when target_edge_length or
+<dt>meshing_backend: the backend used to generate the tetrahedra, either</dt><dd><p>“gmsh” or “transport-mesher”. If not set, the backend is
+auto-selected: “transport-mesher” when target_edge_length or
 tet_volumes is provided, otherwise “gmsh”.</p>
 </dd>
-<dt>target_edge_length: the target tetrahedron edge length used by the</dt><dd><p>cad-to-dagmc-mesher backend. Required when meshing_backend is
-“cad-to-dagmc-mesher”.</p>
+<dt>target_edge_length: the target tetrahedron edge length used by the</dt><dd><p>transport-mesher backend. Required when meshing_backend is
+“transport-mesher”.</p>
 </dd>
 <dt>tet_volumes: an iterable of material tag names identifying which</dt><dd><p>volumes to fill with tetrahedra when using the
-cad-to-dagmc-mesher backend. Defaults to all volumes.</p>
+transport-mesher backend. Defaults to all volumes.</p>
 </dd>
-<dt>tolerance: linear deflection tolerance for the surface mesh, used by</dt><dd><p>the cad-to-dagmc-mesher backend. This is in the units of the
+<dt>tolerance: linear deflection tolerance for the surface mesh, used by</dt><dd><p>the transport-mesher backend. This is in the units of the
 SCALED geometry, since scale_factor is applied before meshing,
 so scale it alongside scale_factor. The 0.5 default is a 5 mm
 deflection when the scaled geometry is in cm. A small tolerance
@@ -653,7 +655,7 @@ on a large model can produce a very fine mesh and exhaust
 memory. The same applies to min_mesh_size/max_mesh_size/set_size
 for the gmsh backend.</p>
 </dd>
-<dt>angular_tolerance: angular deflection tolerance for the surface mesh,</dt><dd><p>used by the cad-to-dagmc-mesher backend. An angle, so unaffected
+<dt>angular_tolerance: angular deflection tolerance for the surface mesh,</dt><dd><p>used by the transport-mesher backend. An angle, so unaffected
 by scale_factor.</p>
 </dd>
 </dl>
@@ -736,7 +738,7 @@ RuntimeError before imprinting multiple solids. A single solid
 skips imprinting, but arguments are always validated. True,
 integers, and dictionaries are not accepted.</p></li>
 <li><p><strong>imprint_threads</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'all'</span></span></code></span>]]</span>) – keyword-only thread limit for imprinting: “all”
-(default, all OCC logical processors) or a positive int.
+(default, all logical processors) or a positive int.
 Fewer threads reduce peak RAM at the cost of speed. The previous
 OCC pool is restored before meshing, including after errors.
 Validated even when imprint=False; independent of Gmsh threads.</p></li>
@@ -763,12 +765,12 @@ for the implicit complement (void space).</p></li>
 <li><p><strong>scale_factor</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/builtins/functions.html#float" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code></a></span>) – a scaling factor to apply to the geometry. All the
 linear mesh sizing arguments (min_mesh_size, max_mesh_size and
 set_size for gmsh, tolerance and target_edge_length for
-cad-to-dagmc-mesher) are in the units of
+transport-mesher) are in the units of
 the SCALED geometry, so the same number means the same thing on
 the output mesh whichever backend is used. For example with
 scale_factor=100 (m to cm) a tolerance of 0.5 is a 5 mm
 deflection. Note this means the defaults get finer, relative to
-the geometry, as scale_factor grows: the cad-to-dagmc-mesher
+the geometry, as scale_factor grows: the transport-mesher
 tolerance default of 0.5 is a 5 mm deflection on geometry
 scaled to cm, whatever the scale_factor. A small tolerance on a
 large model can produce a very fine mesh and exhaust memory, so
@@ -776,17 +778,18 @@ scale the tolerance along with the geometry. angular_tolerance is an angle and s
 unaffected by scaling.</p></li>
 <li><p><strong>imprint</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Optional" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code></a>[<a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'partial'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'full'</span></span></code></span>, <span class="highlight sphinx_autodoc_typehints-value"><a class="reference external" href="https://docs.python.org/3/builtins/constants.html#False" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="kc"><span class="pre">False</span></span></code></a></span>]]</span>) – “partial” (default) for non-overlapping contact, “full” for
 exactly coincident whole faces, None to imprint without glue, or
-False to skip imprinting entirely. None does not mean the default.
-CadQuery 2.8.0 supports only partial glue; other modes raise
-RuntimeError before imprinting multiple solids. A single solid
-skips imprinting, but arguments are always validated. True,
-integers, and dictionaries are not accepted.</p></li>
+False to skip imprinting entirely, which keeps the faces that
+solids already share. None does not mean the default.
+With the gmsh backend, CadQuery 2.8.0 supports only partial glue;
+other modes raise RuntimeError before imprinting multiple solids.
+A single solid skips imprinting, but arguments are always
+validated. True, integers, and dictionaries are not accepted.</p></li>
 <li><p><strong>imprint_threads</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'all'</span></span></code></span>]]</span>) – keyword-only thread limit for imprinting: “all”
-(default, all OCC logical processors) or a positive int.
+(default, all logical processors) or a positive int.
 Fewer threads reduce peak RAM at the cost of speed. The previous
 OCC pool is restored before meshing, including after errors.
 Validated even when imprint=False; independent of Gmsh threads.</p></li>
-<li><p><strong>mesh_threads</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'all'</span></span></code></span>]]</span>) – keyword-only thread count for the cad-to-dagmc-mesher
+<li><p><strong>mesh_threads</strong> (<span class="sphinx_autodoc_typehints-type"><a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Union" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">Union</span></code></a>[<a class="reference external" href="https://docs.python.org/3/builtins/functions.html#int" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">int</span></code></a>, <a class="reference external" href="https://docs.python.org/3/library/typing.html#typing.Literal" title="(in Python v3.15)"><code class="xref py py-data docutils literal notranslate"><span class="pre">Literal</span></code></a>[<span class="highlight sphinx_autodoc_typehints-value"><code class="docutils literal notranslate"><span class="s1"><span class="pre">'all'</span></span></code></span>]]</span>) – keyword-only thread count for the transport-mesher
 meshing that follows the imprint: “all” (default) or a positive
 int. Fewer threads reduce peak RAM at the cost of speed, and
 give the same mesh. Validated with any backend; the gmsh
@@ -795,12 +798,12 @@ backend warns that it is unused (it takes threads instead).</p></li>
 <p>Backend selection:</p>
 <ul>
 <li><p>meshing_backend (str, optional): explicitly specify ‘gmsh’ or
-‘cad-to-dagmc-mesher’. If not provided, backend is
-auto-selected based on other arguments: cad-to-dagmc-mesher
-arguments select ‘cad-to-dagmc-mesher’, gmsh-specific
-arguments select ‘gmsh’. Defaults to ‘cad-to-dagmc-mesher’ if
+‘transport-mesher’. If not provided, backend is
+auto-selected based on other arguments: transport-mesher
+arguments select ‘transport-mesher’, gmsh-specific
+arguments select ‘gmsh’. Defaults to ‘transport-mesher’ if
 no backend-specific arguments are given, falling back to
-‘gmsh’ when cad-to-dagmc-mesher is not installed.</p></li>
+‘gmsh’ when transport-mesher is not installed.</p></li>
 <li><p>h5m_backend (str, optional): ‘pymoab’ or ‘h5py’ for writing h5m files.
 Defaults to ‘h5py’.</p></li>
 </ul>
@@ -827,7 +830,7 @@ all volume IDs that have that tag. Can mix ints and strings.</p></li>
 <li><p>threads (int): number of threads for Gmsh to use. 0 uses all
 available cores (default), 1 uses a single thread.</p></li>
 </ul>
-<p>For cad-to-dagmc-mesher backend:</p>
+<p>For transport-mesher backend:</p>
 <ul>
 <li><p>tolerance (float): surface meshing tolerance in cm, after
 scale_factor (default: 0.5, a 5 mm deflection).</p></li>
@@ -841,9 +844,6 @@ a volume mesh; when they are, the return value is a
 <li><p>umesh_filename (str): filename for the unstructured volume mesh
 (default: ‘umesh.vtk’).</p></li>
 </ul>
-<p>After meshing, <code class="docutils literal notranslate"><span class="pre">self.refinement</span></code> holds the mesher’s
-auto-refine report (rounds, convergence, remaining folds,
-final per-solid tolerances), or None if no refinement ran.</p>
 </p></li>
 </ul>
 </dd>
@@ -1014,10 +1014,10 @@ all available cores (default), 1 uses a single thread.</p></li>
 </dd></dl>
 
 <dl class="py exception">
-<dt class="sig sig-object py" id="cad_to_dagmc.CadToDagmcMesherNotFoundError">
-<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cad_to_dagmc.</span></span><span class="sig-name descname"><span class="pre">CadToDagmcMesherNotFoundError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cad_to_dagmc/core.html#CadToDagmcMesherNotFoundError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cad_to_dagmc.CadToDagmcMesherNotFoundError" title="Link to this definition">#</a></dt>
+<dt class="sig sig-object py" id="cad_to_dagmc.TransportMesherNotFoundError">
+<span class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></span><span class="sig-prename descclassname"><span class="pre">cad_to_dagmc.</span></span><span class="sig-name descname"><span class="pre">TransportMesherNotFoundError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="_modules/cad_to_dagmc/core.html#TransportMesherNotFoundError"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#cad_to_dagmc.TransportMesherNotFoundError" title="Link to this definition">#</a></dt>
 <dd><p>Bases: <a class="reference external" href="https://docs.python.org/3/builtins/exceptions.html#ImportError" title="(in Python v3.15)"><code class="xref py py-class docutils literal notranslate"><span class="pre">ImportError</span></code></a></p>
-<p>Raised when cad-to-dagmc-mesher is not installed but its backend is requested.</p>
+<p>Raised when transport-mesher is not installed but its backend is requested.</p>
 </dd></dl>
 
 </section>
@@ -1091,7 +1091,7 @@ all available cores (default), 1 uses a single thread.</p></li>
 </li>
 <li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#exceptions">Exceptions</a><ul class="pst-show_toc_level nav section-nav flex-column">
 <li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cad_to_dagmc.PyMoabNotFoundError"><code class="docutils literal notranslate"><span class="pre">PyMoabNotFoundError</span></code></a></li>
-<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cad_to_dagmc.CadToDagmcMesherNotFoundError"><code class="docutils literal notranslate"><span class="pre">CadToDagmcMesherNotFoundError</span></code></a></li>
+<li class="toc-h3 nav-item toc-entry"><a class="reference internal nav-link" href="#cad_to_dagmc.TransportMesherNotFoundError"><code class="docutils literal notranslate"><span class="pre">TransportMesherNotFoundError</span></code></a></li>
 </ul>
 </li>
 </ul>

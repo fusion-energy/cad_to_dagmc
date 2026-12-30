@@ -23,7 +23,7 @@ model.add_cadquery_object(assembly, material_tags=["tungsten", "steel"])
 model.export_dagmc_h5m_file(filename="dagmc.h5m")
 ```
 
-With no meshing arguments, the cad-to-dagmc-mesher backend meshes the geometry
+With no meshing arguments, the transport-mesher backend meshes the geometry
 and the h5py backend writes the file. Any Gmsh argument, such as
 `max_mesh_size`, switches meshing to Gmsh; see
 [How the Backend Is Chosen](../meshing/index.md#how-the-backend-is-chosen).
@@ -41,21 +41,21 @@ To write the file with MOAB's own library instead, install pymoab and pass
 | `scale_factor` | float | `1.0` | Scales the geometry before meshing. Linear mesh sizes are in the scaled units; see [Geometry Scaling](../advanced/geometry_scaling.md#mesh-size-and-scaling) |
 | `imprint` | str, `None` or `False` | `"partial"` | `"partial"` (default), `"full"`, `None` (imprints without glue) or `False` (no imprint); see [Imprinting](../advanced/imprinting.md) |
 | `imprint_threads` | `"all"` or int | `"all"` | `"all"` (default) or a positive int; see [Parallel Processing](../advanced/parallel_processing.md#limiting-imprinting-threads) |
-| `meshing_backend` | str | chosen from the other arguments | `"cad-to-dagmc-mesher"` or `"gmsh"`; see [How the Backend Is Chosen](../meshing/index.md#how-the-backend-is-chosen) |
+| `meshing_backend` | str | chosen from the other arguments | `"transport-mesher"` or `"gmsh"`; see [How the Backend Is Chosen](../meshing/index.md#how-the-backend-is-chosen) |
 | `h5m_backend` | str | `"h5py"` | `"h5py"` or `"pymoab"`; see [h5m Backends](../advanced/h5m_backends.md) |
-| `tet_volumes` | list of str | `None` | cad-to-dagmc-mesher: material tags of the volumes to fill with tetrahedra. Needs `target_edge_length` |
-| `target_edge_length` | float | `None` | cad-to-dagmc-mesher: target tetrahedron edge length, in scaled units. Needs `tet_volumes` |
+| `tet_volumes` | list of str | `None` | transport-mesher: material tags of the volumes to fill with tetrahedra. Needs `target_edge_length` |
+| `target_edge_length` | float | `None` | transport-mesher: target tetrahedron edge length, in scaled units. Needs `tet_volumes` |
 | `unstructured_volumes` | list of int or str | `None` | Gmsh: volume IDs or material tags of the volumes to fill with tetrahedra |
 | `umesh_filename` | str | `"umesh.vtk"` | Path of the VTK volume mesh |
 
 Passing `tet_volumes` and `target_edge_length`, or `unstructured_volumes`, also
 writes a VTK volume mesh to `umesh_filename` that shares its surfaces with the
 h5m file; see [Conformal Meshes](conformal_meshes.md). On the
-cad-to-dagmc-mesher backend, `tet_volumes` or `target_edge_length` without the
+transport-mesher backend, `tet_volumes` or `target_edge_length` without the
 other raises `ValueError`, and so does `umesh_filename` without both.
 
 The other meshing arguments are described on the backend pages:
-[cad-to-dagmc-mesher parameters](../meshing/cad_to_dagmc_mesher_backend.md#parameters)
+[transport-mesher parameters](../meshing/transport_mesher_backend.md#parameters)
 (`tolerance`, `angular_tolerance`, `mesh_threads`) and
 [Gmsh parameters](../meshing/gmsh_backend.md#parameters) (`min_mesh_size`,
 `max_mesh_size`, `set_size`, `threads` and others). The
@@ -104,6 +104,6 @@ a source and an unstructured mesh tally, see
 ## See Also
 
 - [h5m Backends](../advanced/h5m_backends.md): writing with h5py or pymoab
-- [cad-to-dagmc-mesher Backend](../meshing/cad_to_dagmc_mesher_backend.md): the default meshing backend
+- [transport-mesher Backend](../meshing/transport_mesher_backend.md): the default meshing backend
 - [Gmsh Backend](../meshing/gmsh_backend.md): Gmsh meshing options
 - [Checking for Overlaps](../advanced/overlaps.md): the overlaps an export refuses, and finding the rest

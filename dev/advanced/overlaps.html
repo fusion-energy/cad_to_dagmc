@@ -228,7 +228,7 @@
 <p aria-level="2" class="caption" role="heading"><span class="caption-text">Meshing</span></p>
 <ul class="nav bd-sidenav">
 <li class="toctree-l1"><a class="reference internal" href="../meshing/index.html">Meshing Backends</a></li>
-<li class="toctree-l1"><a class="reference internal" href="../meshing/cad_to_dagmc_mesher_backend.html">cad-to-dagmc-mesher Backend</a></li>
+<li class="toctree-l1"><a class="reference internal" href="../meshing/transport_mesher_backend.html">transport-mesher Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../meshing/gmsh_backend.html">Gmsh Backend</a></li>
 <li class="toctree-l1"><a class="reference internal" href="../meshing/mesh_sizing.html">Per-Volume Mesh Sizing</a></li>
 </ul>
@@ -444,22 +444,18 @@ watertight and nothing looks wrong, but tallies there are scored in the wrong
 material, and particles can be lost.</p>
 <section id="what-exporting-checks">
 <h2>What exporting checks<a class="headerlink" href="#what-exporting-checks" title="Link to this heading">#</a></h2>
-<p>With the cad-to-dagmc-mesher backend (the default for
-<code class="docutils literal notranslate"><span class="pre">export_dagmc_h5m_file()</span></code>), exporting runs the overlap checks that cost nothing
-and refuses two kinds of overlap with a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> that names the solids:</p>
-<ul class="simple">
-<li><p>overlaps along coincident faces, which the imprint splits and records, such
-as a face pressed slightly into its neighbour or two boxes overlapping;</p></li>
-<li><p>solids the imprint swallows into another, such as a sphere left inside a box
-that should have had it cut out.</p></li>
-</ul>
-<p>After meshing it also prints a warning where the meshes of two solids
-penetrate each other.</p>
-<p>These checks do not see every overlap. Two intersecting spheres, or a rod
-pushed through a box, have no coincident faces and neither swallows the other,
-so they export with only the warning. Both refusals come from the imprint, so
-with <code class="docutils literal notranslate"><span class="pre">imprint=False</span></code> only the warning is left. The Gmsh backend runs none of
-these checks and writes overlapping solids without an error.</p>
+<p>With the transport-mesher backend (the default for
+<code class="docutils literal notranslate"><span class="pre">export_dagmc_h5m_file()</span></code>), exporting refuses solids that overlap with a
+<code class="docutils literal notranslate"><span class="pre">ValueError</span></code> that names them and says how much they share and where. It sees the
+overlaps that show in the imprint or in the mesh: a face pressed slightly into
+its neighbour, a sphere left inside a box that should have had it cut out, two
+intersecting spheres or a rod pushed through a box. It is not the exact check of
+every pair below, so it may miss an overlap thinner than the meshing tolerance.</p>
+<p>With <code class="docutils literal notranslate"><span class="pre">imprint=False</span></code> overlaps are printed as warnings and the file is written,
+unless the solids share faces because you
+<a class="reference internal" href="imprinting.html#meshing-geometry-you-imprinted-yourself"><span class="std std-ref">imprinted them yourself</span></a>.
+The Gmsh backend runs none of these checks and writes overlapping solids without
+an error.</p>
 <p>One check runs when the geometry is added rather than exported, whatever the
 backend or <code class="docutils literal notranslate"><span class="pre">imprint</span></code>: <code class="docutils literal notranslate"><span class="pre">add_cadquery_object()</span></code> raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> naming the
 parts if the same solid is in two of them, or was already added to the model
@@ -473,8 +469,8 @@ and export with <code class="docutils literal notranslate"><span class="pre">imp
 <p><code class="docutils literal notranslate"><span class="pre">check_overlaps</span></code> intersects every pair of solids whose bounding boxes overlap,
 exactly, and reports what each pair shares: how much, where, and whether it is
 a thin layer along a contact surface. Exporting does not run it, because on a
-large model it can take hours. It needs cad-to-dagmc-mesher, whichever meshing
-backend you export with, and raises <code class="docutils literal notranslate"><span class="pre">CadToDagmcMesherNotFoundError</span></code> without it.</p>
+large model it can take long. It needs transport-mesher, whichever meshing
+backend you export with, and raises <code class="docutils literal notranslate"><span class="pre">TransportMesherNotFoundError</span></code> without it.</p>
 <p>Run it yourself on CAD you have not checked, with the <code class="docutils literal notranslate"><span class="pre">scale_factor</span></code> you will
 export with:</p>
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">cadquery</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">cq</span>
@@ -507,8 +503,8 @@ Done in 0.0 min: 2 overlapping, 0 failed, 0 unchecked.
 <code class="docutils literal notranslate"><span class="pre">name_b</span></code> (the material tag and the solid’s position in the model), <code class="docutils literal notranslate"><span class="pre">shared</span></code> (the
 shared volume, in cm³ after <code class="docutils literal notranslate"><span class="pre">scale_factor</span></code>), <code class="docutils literal notranslate"><span class="pre">thickness</span></code>, <code class="docutils literal notranslate"><span class="pre">box</span></code> (the shared
 region’s bounding box) and <code class="docutils literal notranslate"><span class="pre">is_contact_layer</span></code>. <code class="docutils literal notranslate"><span class="pre">report.clean</span></code> is <code class="docutils literal notranslate"><span class="pre">True</span></code> only
-when every pair was checked and none overlaps. Pairs OpenCASCADE could not
-intersect are listed in <code class="docutils literal notranslate"><span class="pre">report.failed</span></code>, and <code class="docutils literal notranslate"><span class="pre">report.unchecked</span></code> counts the pairs
+when every pair was checked and none overlaps. Pairs that could not be
+intersected are listed in <code class="docutils literal notranslate"><span class="pre">report.failed</span></code>, and <code class="docutils literal notranslate"><span class="pre">report.unchecked</span></code> counts the pairs
 that <code class="docutils literal notranslate"><span class="pre">max_seconds</span></code> left out.</p>
 <p>The full signature is <code class="docutils literal notranslate"><span class="pre">check_overlaps(scale_factor=1.0,</span> <span class="pre">*,</span> <span class="pre">material_tags=None,</span> <span class="pre">max_seconds=None,</span> <span class="pre">progress=True)</span></code>. Pass <code class="docutils literal notranslate"><span class="pre">progress=False</span></code> to turn the printing
 off.</p>
@@ -529,11 +525,10 @@ overlapping pair.</p>
 </section>
 <section id="how-long-it-takes">
 <h2>How long it takes<a class="headerlink" href="#how-long-it-takes" title="Link to this heading">#</a></h2>
-<p>Each pair costs from well under a second (boxes and other simple shapes) to
-over an hour (large imported B-spline solids that touch). GEOUNED’s 153-solid
-<code class="docutils literal notranslate"><span class="pre">SCDR.stp</span></code> takes 26 s for its 522 pairs. On a 108-solid imported model, 1,408 pairs
-survive the bounding-box cull, disjoint pairs take about 15 s each, and one
-pair of touching solids took 1 h 44 min. To spend that time where it matters:</p>
+<p>A pair of boxes or other simple shapes takes well under a second. Large imported
+B-spline solids take far longer, most of all where they touch, and the number of
+pairs grows quickly with the number of solids. To spend the time where it
+matters:</p>
 <!--pytest-codeblocks:skip-->
 <div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="c1"># only the pairs involving solids tagged "blanket", against every solid</span>
 <span class="n">report</span> <span class="o">=</span> <span class="n">model</span><span class="o">.</span><span class="n">check_overlaps</span><span class="p">(</span><span class="n">material_tags</span><span class="o">=</span><span class="p">[</span><span class="s2">"blanket"</span><span class="p">])</span>

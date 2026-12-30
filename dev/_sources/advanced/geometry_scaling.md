@@ -88,7 +88,7 @@ model.export_dagmc_h5m_file(filename="combined.h5m")
 
 The geometry is scaled before it is meshed, so every linear sizing argument is
 in the units of the scaled geometry. On the Gmsh backend these are
-`min_mesh_size`, `max_mesh_size` and `set_size`. On the cad-to-dagmc-mesher
+`min_mesh_size`, `max_mesh_size` and `set_size`. On the transport-mesher
 backend they are `tolerance` and `target_edge_length`. `angular_tolerance` is
 an angle, in radians, and does not change with scaling.
 
@@ -106,7 +106,7 @@ from cad_to_dagmc import CadToDagmc
 model = CadToDagmc()
 model.add_cadquery_object(cq.Workplane().sphere(100), material_tags=["steel"])  # mm
 
-# cad-to-dagmc-mesher backend: a 0.1 cm (1 mm) chordal deflection
+# transport-mesher backend: a 0.1 cm (1 mm) chordal deflection
 model.export_dagmc_h5m_file(filename="mesher.h5m", scale_factor=0.1, tolerance=0.1)
 
 # Gmsh backend: elements between 0.5 cm and 2 cm

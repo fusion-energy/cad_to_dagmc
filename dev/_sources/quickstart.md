@@ -33,7 +33,7 @@ This writes `dagmc.h5m` with two volumes tagged `mat:tungsten` and
 :::{important}
 Solids can touch but must not overlap, because DAGMC gives each region exactly
 one material. That is why the example cuts the sphere out of the box. The
-default cad-to-dagmc-mesher backend refuses to export the overlaps it can find
+default transport-mesher backend refuses to export the overlaps it can find
 at no extra cost, such as an uncut sphere inside a box, and names the solids
 involved. It does not catch every overlap, and the Gmsh backend checks none,
 so run `model.check_overlaps()` for an exact test of every pair; see
@@ -75,7 +75,7 @@ sphere = cq.Workplane("XY").sphere(10)
 model = CadToDagmc()
 model.add_cadquery_object(sphere, material_tags=["tungsten"])
 
-# target_edge_length selects the cad-to-dagmc-mesher backend
+# target_edge_length selects the transport-mesher backend
 model.export_unstructured_mesh_file(
     filename="umesh.vtk",
     target_edge_length=2.0,

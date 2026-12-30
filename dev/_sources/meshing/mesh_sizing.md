@@ -5,7 +5,7 @@ be fine where detail matters and coarse elsewhere.
 
 :::{note}
 `set_size` is a Gmsh backend argument. Passing it to `export_dagmc_h5m_file`
-selects Gmsh, so `meshing_backend` is not needed. The cad-to-dagmc-mesher
+selects Gmsh, so `meshing_backend` is not needed. The transport-mesher
 backend ignores it without a warning. That backend runs when `meshing_backend`
 names it, and in `export_unstructured_mesh_file` whenever `target_edge_length`
 or `tet_volumes` is given.

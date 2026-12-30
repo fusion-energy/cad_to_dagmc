@@ -153,7 +153,7 @@ volume step they take precedence over the named arguments, `mesh_algorithm_3d`
 included. Gmsh raises an error for an option name it does not recognise and for
 a string given to a numeric option. Surface-only exports ignore
 `volume_mesh_options`, an empty dictionary changes nothing, and the options do
-not carry over to the next export. The cad-to-dagmc-mesher backend ignores both
+not carry over to the next export. The transport-mesher backend ignores both
 arguments with a warning.
 
 ## Parameters
@@ -180,6 +180,6 @@ session and convert it with `export_gmsh_object_to_dagmc_h5m_file`; see
 
 ## See Also
 
-- [cad-to-dagmc-mesher Backend](cad_to_dagmc_mesher_backend.md): the default meshing backend
+- [transport-mesher Backend](transport_mesher_backend.md): the default meshing backend
 - [Per-Volume Mesh Sizing](mesh_sizing.md): sizes for individual volumes
 - [Parallel Processing](../advanced/parallel_processing.md): thread and RAM limits
