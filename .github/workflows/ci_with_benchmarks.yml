@@ -45,8 +45,12 @@ jobs:
           # satisfies it. Otherwise pip resolves cadquery from PyPI on top of the
           # conda environment, which drags in cadquery-ocp and a second vtk, and
           # the install fails because pip cannot uninstall the conda provided vtk.
-          conda install -c conda-forge "openmc=0.15.3=dagmc*nompi*" trimesh networkx "cadquery>=2.8.0" gmsh python-gmsh
+          conda install -c conda-forge "openmc=0.15.3=dagmc*nompi*" trimesh networkx "cadquery>=2.8.0"
+          # Gmsh comes from PyPI, as a dependency of cad_to_dagmc, because
+          # conda-forge does not have Gmsh 5 yet. Gmsh 4.15.2 cannot mesh the
+          # ORingInGroove model of the benchmark zoo.
           python -m pip install .[tests]
+          python -c "import gmsh; print('Gmsh', gmsh.__version__); assert int(gmsh.__version__.split('.')[0]) >= 5"
           python -m pip install git+https://github.com/svalinn/pydagmc
 
       - name: Run tests
