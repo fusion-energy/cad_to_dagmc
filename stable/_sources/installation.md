@@ -50,7 +50,7 @@ DAGMC. The version is only an example:
 
 <!--pytest-codeblocks:skip-->
 ```bash
-conda install -c conda-forge -y "openmc=0.15.2=dagmc*"
+conda install -c conda-forge -y "openmc=0.16.0=dagmc*"
 ```
 
 With pip, from the same extra index as pymoab:
