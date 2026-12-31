@@ -24,7 +24,7 @@ dependencies = [
     "numpy",
     "gmsh",
     "h5py",
-    "transport-mesher>=0.8.3"
+    "transport-mesher>=0.9.0"
 # TODO if moab become available on pypi include moab here and remove from CI
 # python -m pip install --extra-index-url https://shimwell.github.io/wheels moab
 ]
