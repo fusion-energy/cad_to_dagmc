@@ -39,13 +39,13 @@ jobs:
       - name: Create and activate Conda environment
         run: |
           source "${HOME}/miniforge/etc/profile.d/conda.sh"
-          conda create -n ci-env python=3.11
+          conda create -n ci-env python=3.12
           conda activate ci-env
           # cadquery is pinned to the same floor as pyproject.toml so that conda
           # satisfies it. Otherwise pip resolves cadquery from PyPI on top of the
           # conda environment, which drags in cadquery-ocp and a second vtk, and
           # the install fails because pip cannot uninstall the conda provided vtk.
-          conda install -c conda-forge "openmc=0.15.3=dagmc*nompi*" trimesh networkx "cadquery>=2.8.0"
+          conda install -c conda-forge "openmc=0.16.0=dagmc*nompi*" trimesh networkx "cadquery>=2.8.0"
           # Gmsh comes from PyPI, as a dependency of cad_to_dagmc, because
           # conda-forge does not have Gmsh 5 yet. Gmsh 4.15.2 cannot mesh the
           # ORingInGroove model of the benchmark zoo.
